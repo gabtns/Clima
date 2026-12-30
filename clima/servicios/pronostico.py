@@ -9,6 +9,7 @@ from django.core.cache import cache
 
 from clima.models import Aviso
 
+from . import respaldo
 from .presentacion import ICONOS, fondo
 
 log = logging.getLogger(__name__)
@@ -16,6 +17,8 @@ log = logging.getLogger(__name__)
 URL = "https://api.open-meteo.com/v1/forecast"
 URL_LUGARES = "https://geocoding-api.open-meteo.com/v1/search"
 FRESCO, DESCARTAR = 600, 1800  # Segundos: en el medio se muestra lo guardado mientras se busca lo nuevo.
+SIN_DATO = "–"
+PAUSA = 600  # Segundos sin insistirle a Open-Meteo después de una falla.
 ZONA = "America/Argentina/Buenos_Aires"
 RAFAGA_FUERTE = 60  # km/h: desde acá, sin lluvia, se muestra como día ventoso.
 
@@ -80,6 +83,8 @@ def _pedir(url, params, error):
         respuesta.raise_for_status()
         return respuesta.json()
     except (requests.RequestException, ValueError) as causa:
+        rechazo = getattr(causa, "response", None)
+        log.warning("%s: %s %s", error, type(causa).__name__, f"{rechazo.status_code} {rechazo.text[:200]}" if rechazo is not None else "")
         raise ErrorPronostico(error) from causa
 
 
@@ -91,13 +96,27 @@ def guardado(lat, lon):
     return _clave(lat, lon) in cache
 
 
-def _descargar(lat, lon):
-    datos = _pedir(URL, {
+def _de_open_meteo(lat, lon):
+    return _pedir(URL, {
         "latitude": f"{lat:.2f}", "longitude": f"{lon:.2f}", "timezone": ZONA, "forecast_days": 7,
         "current": "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m,pressure_msl",
         "hourly": "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day,wind_speed_10m,wind_gusts_10m,pressure_msl",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
     }, "No pudimos obtener el pronóstico")
+
+
+def _descargar(lat, lon):
+    try:
+        if cache.get("open-meteo:pausa"):
+            raise ErrorPronostico("No pudimos obtener el pronóstico")
+        datos = _de_open_meteo(lat, lon)
+    except ErrorPronostico as falla:
+        cache.add("open-meteo:pausa", 1, PAUSA)
+        try:
+            datos = respaldo.descargar(lat, lon)
+        except (requests.RequestException, ValueError, KeyError, TypeError, IndexError) as error:
+            log.warning("Tampoco respondió el pronóstico de respaldo: %s", error)
+            raise falla
     cache.set(_clave(lat, lon), (time.time(), datos), DESCARTAR)
     return datos
 
@@ -131,7 +150,7 @@ def interpretar(datos):
         return {
             "temp": round(v("temperature_2m")), "sensacion": round(v("apparent_temperature")),
             "humedad": round(v("relative_humidity_2m")), "viento": round(v("wind_speed_10m")),
-            "rafagas": round(v("wind_gusts_10m")), "presion": round(v("pressure_msl")),
+            "rafagas": SIN_DATO if v("wind_gusts_10m") is None else round(v("wind_gusts_10m")), "presion": round(v("pressure_msl")),
             "clima": clima, "condicion": nombre_de(clima, v("weather_code")), "icono": ICONOS[clima], "fondo": fondo(clima),
         }
 
@@ -168,7 +187,7 @@ def interpretar(datos):
         })
 
     return {"ahora": horas[0], "horas": horas, "dias": dias, "max": dias[0]["max"], "min": dias[0]["min"],
-            "hay_lluvia": any(x["mm"] for x in horas), "resumen": _resumen(horas)}
+            "respaldo": bool(datos.get("respaldo")), "hay_lluvia": any(x["mm"] for x in horas), "resumen": _resumen(horas)}
 
 
 def _resumen(horas):

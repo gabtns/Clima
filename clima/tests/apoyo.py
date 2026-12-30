@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest import mock
 from zoneinfo import ZoneInfo
 
+import requests
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
@@ -21,9 +22,10 @@ def archivo(nombre):
 
 def sin_aeropuertos(prueba):
     """Las pruebas no salen a internet."""
-    parche = mock.patch("clima.servicios.observacion._bajar", return_value=[])
-    parche.start()
-    prueba.addCleanup(parche.stop)
+    for parche in (mock.patch("clima.servicios.observacion._bajar", return_value=[]),
+                   mock.patch("clima.servicios.respaldo._bajar", side_effect=requests.ConnectionError)):
+        parche.start()
+        prueba.addCleanup(parche.stop)
 
 
 def b64(datos):

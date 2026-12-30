@@ -13,6 +13,8 @@ from django.utils import timezone
 from clima.models import Aviso
 from clima.servicios import presentacion, pronostico, satelite
 
+from .apoyo import sin_aeropuertos
+
 
 class HiloDirecto:
     """Reemplaza a threading.Thread: ejecuta en el momento."""
@@ -24,6 +26,7 @@ class HiloDirecto:
 class Pronostico(SimpleTestCase):
     def setUp(self):
         cache.clear()
+        sin_aeropuertos(self)
 
     def test_muestra_lo_guardado_y_renueva_una_vez(self):
         with mock.patch.object(pronostico, "_pedir", side_effect=["viejo", "nuevo"]) as pedir, mock.patch.object(pronostico.threading, "Thread", HiloDirecto):

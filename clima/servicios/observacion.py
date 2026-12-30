@@ -11,7 +11,7 @@ from django.core.cache import cache
 from django.utils import timezone
 
 from .presentacion import ICONOS, fondo
-from .pronostico import RAFAGA_FUERTE, clima_de, nombre_de
+from .pronostico import SIN_DATO, clima_de, nombre_de
 
 log = logging.getLogger(__name__)
 
@@ -145,7 +145,7 @@ def aplicar(datos, estacion, codigo_previsto, es_dia):
             ahora["humedad"] = min(100, round(100 * vapor[0] / vapor[1]))
     if viento is not None:  # Viene en nudos. Sin ráfagas informadas se deja, como mínimo, el viento.
         ahora["viento"] = round(viento * 1.852)
-        ahora["rafagas"] = round(rafaga * 1.852) if rafaga is not None else max(ahora["rafagas"], ahora["viento"])
+        ahora["rafagas"] = round(rafaga * 1.852) if rafaga is not None else ahora["rafagas"] if ahora["rafagas"] == SIN_DATO else max(ahora["rafagas"], ahora["viento"])
     if estacion["altim"] is not None:
         ahora["presion"] = round(estacion["altim"])
 

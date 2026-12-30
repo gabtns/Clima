@@ -115,7 +115,7 @@
     </div>
   </section>
   {% endif %}
-  <footer>Pronóstico: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Tiempo observado en aeropuertos: <a href="https://aviationweather.gov/">NOAA</a>. Alertas: Servicio Meteorológico Nacional (CC BY 4.0). Los colores de la lluvia indican la intensidad pronosticada y no reemplazan las alertas oficiales.</footer>
+  <footer>Pronóstico: {% if datos.respaldo %}<a href="https://www.met.no/en">MET Norway</a>{% else %}<a href="https://open-meteo.com/">Open-Meteo</a>{% endif %} (CC BY 4.0). Tiempo observado en aeropuertos: <a href="https://aviationweather.gov/">NOAA</a>. Alertas: Servicio Meteorológico Nacional (CC BY 4.0). Los colores de la lluvia indican la intensidad pronosticada y no reemplazan las alertas oficiales.</footer>
 </main>
 </div>
 {% endblock %}
