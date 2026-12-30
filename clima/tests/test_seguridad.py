@@ -59,3 +59,11 @@ class Seguridad(TestCase):
     def test_solo_servidores_de_notificaciones_conocidos(self):
         for malo in ("http://fcm.googleapis.com/x", "https://localhost/x", "https://a@fcm.googleapis.com/x", "https://[mal/x"):
             self.assertFalse(notificaciones.endpoint_valido(malo), malo)
+
+    def test_detecta_claves_vapid_mal_cargadas(self):
+        self.assertTrue(notificaciones.configurado())
+        otra = vapid()
+        for cambio in ({"VAPID_PUBLICA": "0123456789abcdef0123456789abcdef"}, {"VAPID_PUBLICA": otra["VAPID_PUBLICA"]},
+                       {"VAPID_PRIVADA": "ñ"}, {"VAPID_PRIVADA": ""}, {"VAPID_CONTACTO": "a@b.com"}):
+            with override_settings(**cambio):
+                self.assertFalse(notificaciones.configurado(), cambio)

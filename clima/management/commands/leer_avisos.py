@@ -18,7 +18,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opciones):
         if not notificaciones.configurado():
-            self.stderr.write(self.style.WARNING("Faltan las claves VAPID: se leen los avisos, pero no se notifica a nadie."))
+            self.stderr.write(self.style.WARNING("Faltan las claves VAPID o no son válidas: se leen los avisos, pero no se notifica a nadie."))
         frenar = threading.Event()
         if opciones["continuo"]:
             for senal in (signal.SIGINT, signal.SIGTERM):

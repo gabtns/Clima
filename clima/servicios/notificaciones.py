@@ -1,12 +1,16 @@
 """Envío de alertas al dispositivo (Web Push). Llegan aunque la app esté cerrada."""
+import base64
 import hashlib
 import json
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from functools import lru_cache
 from urllib.parse import urlparse
 
 import requests
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 from django.conf import settings
 from django.utils import timezone
 from pywebpush import WebPushException, webpush
@@ -24,8 +28,24 @@ SERVIDORES = ("fcm.googleapis.com", ".push.services.mozilla.com", ".push.apple.c
 ENVIADA, REINTENTAR, BAJA = "enviada", "reintentar", "baja"
 
 
+@lru_cache(maxsize=4)
+def _par_valido(privada, publica):
+    """True si las dos claves VAPID tienen el formato correcto y son del mismo par."""
+    try:
+        numero = base64.urlsafe_b64decode(privada + "=" * (-len(privada) % 4))
+        esperada = ec.derive_private_key(int.from_bytes(numero, "big"), ec.SECP256R1()).public_key().public_bytes(
+            serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+        valido = len(numero) == 32 and base64.urlsafe_b64encode(esperada).decode().rstrip("=") == publica.rstrip("=")
+    except ValueError:
+        valido = False
+    if not valido:
+        log.error("Las claves VAPID no son válidas o no son del mismo par. Generalas con: python manage.py generar_claves")
+    return valido
+
+
 def configurado():
-    return bool(settings.VAPID_PRIVADA and settings.VAPID_PUBLICA and settings.VAPID_CONTACTO)
+    return bool(settings.VAPID_CONTACTO.startswith("mailto:") and settings.VAPID_PRIVADA and settings.VAPID_PUBLICA
+                and _par_valido(settings.VAPID_PRIVADA, settings.VAPID_PUBLICA))
 
 
 def endpoint_valido(endpoint):
@@ -91,7 +111,7 @@ def pendientes(suscripcion, avisos, enviados):
 def notificar(tipo):
     """Avisa a cada dispositivo sobre lo nuevo que lo afecta. Devuelve cuántos mensajes se enviaron."""
     if not configurado():
-        log.error("Faltan las claves VAPID: no se puede avisar a los dispositivos. Corré: python manage.py generar_claves")
+        log.error("Faltan las claves VAPID o no son válidas: no se puede avisar a los dispositivos. Corré: python manage.py generar_claves")
         return 0
     avisos = list(Aviso.vigentes().filter(tipo=tipo))
     if not avisos:

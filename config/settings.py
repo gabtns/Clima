@@ -88,9 +88,9 @@ if not DEBUG:
 
 # --- Clima ---
 CARPETA_SATELITE = BASE_DIR / "cache_satelite"
-VAPID_PRIVADA = os.environ.get("VAPID_PRIVADA", "")
-VAPID_PUBLICA = os.environ.get("VAPID_PUBLICA", "")
-VAPID_CONTACTO = os.environ.get("VAPID_CONTACTO", "")
+VAPID_PRIVADA = os.environ.get("VAPID_PRIVADA", "").strip()
+VAPID_PUBLICA = os.environ.get("VAPID_PUBLICA", "").strip()
+VAPID_CONTACTO = os.environ.get("VAPID_CONTACTO", "").strip()
 CLAVE_TAREAS = os.environ.get("CLAVE_TAREAS", "")
 
 LOGGING = {
