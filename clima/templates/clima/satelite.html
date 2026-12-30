@@ -1,0 +1,23 @@
+{% extends "clima/base.html" %}
+{% block titulo %}Argentina desde el satélite{% endblock %}
+{% block contenido %}
+<main class="ancho contenido dos-columnas pagina-satelite" data-satelite>
+  <div class="satelite-lado">
+    <h1>Argentina desde el satélite</h1>
+    <p data-tomada>Buscando la última imagen</p>
+    <div class="opciones" role="group" aria-label="Tipo de imagen">
+      <button type="button" data-capa="color" aria-pressed="true"><strong>Color real</strong><span>Como lo vería una persona desde el espacio. De noche se ven las nubes en gris azulado.</span></button>
+      <button type="button" data-capa="tormentas" aria-pressed="false"><strong>Tormentas</strong><span>Pinta las nubes más altas y frías, donde se forman las tormentas</span></button>
+    </div>
+    <div data-solo="tormentas" hidden><h2>Cómo leer los colores</h2><div class="escala"></div><div class="escala-texto"><span>Nube alta</span><span>Tormenta</span><span>Tormenta intensa</span></div></div>
+    <div data-solo="color"><h2>Cómo leer la imagen</h2><p>Lo blanco son nubes. Cuanto más blanca y compacta se ve una mancha, más espesa es la nube.</p></div>
+  </div>
+  <figure class="satelite-figura">
+    <div class="satelite satelite-entero"><div class="satelite-lienzo">
+      <img data-imagen src="{% url 'satelite_imagen' 'color' %}" data-color="{% url 'satelite_imagen' 'color' %}" data-tormentas="{% url 'satelite_imagen' 'tormentas' %}" alt="Argentina vista desde el satélite GOES-19">
+      {% for p in puntos %}<div class="pin pin-{{ p.lado }}" style="left: {{ p.x|stringformat:'.2f' }}%; top: {{ p.y|stringformat:'.2f' }}%"><i></i><span>{{ p.nombre }}</span></div>{% endfor %}
+    </div><p class="satelite-error" hidden>La imagen satelital no está disponible en este momento.</p></div>
+    <figcaption>Satélite GOES-19. Fuente: NOAA/NESDIS/STAR</figcaption>
+  </figure>
+</main>
+{% endblock %}

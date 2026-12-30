@@ -1,0 +1,68 @@
+{% extends "clima/base.html" %}
+{% block titulo %}Alertas vigentes{% endblock %}
+{% block contenido %}
+{% if elegida %}
+{% for a in tarjetas %}
+<section class="portada" data-portada="{{ a.id }}" {% if a.id != elegida.id %}hidden{% endif %}>
+  <div class="portada-fondo" aria-hidden="true"><img {% if a.id == elegida.id %}src{% else %}data-src{% endif %}="{{ a.fondo }}" alt=""></div>
+  <div class="portada-borde" style="background: {{ a.color }}"></div>
+  <div class="ancho portada-interior">
+    <div class="portada-texto">
+      <div class="etiqueta" style="background: {{ a.color }}; color: {{ a.tinta }}"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ a.icono }}"/></svg>{{ a.etiqueta }}</div>
+      <h1>{{ a.titulo }}</h1>
+      <p class="portada-zona">{{ a.zona }}</p>
+      <p>{{ a.detalle }}</p>
+      <p class="portada-vigencia">{{ a.vigencia }}</p>
+    </div>
+    <div class="pasos">
+      <h2>Qué hacer ahora</h2>
+      <ol>{% for p in a.pasos %}<li>{{ p }}</li>{% endfor %}</ol>
+      <div class="telefonos"><a class="tel-rojo" href="tel:911">Emergencias 911</a><a href="tel:103">Defensa Civil 103</a></div>
+    </div>
+  </div>
+</section>
+{% endfor %}
+{% else %}
+<section class="portada">
+  <div class="portada-fondo" aria-hidden="true"><img src="{{ tranquilo }}" alt=""></div>
+  <div class="portada-borde" style="background: {% if alertas_demoradas %}#7C8A98{% else %}#2FA37C{% endif %}"></div>
+  <div class="ancho portada-interior"><div class="portada-texto">
+    {% if alertas_demoradas %}<h1>No sabemos si hay alertas</h1><p>No pudimos leer los avisos oficiales. Miralos directamente en <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.</p>
+    {% else %}<h1>No hay alertas vigentes en el país</h1><p>Revisamos los avisos del Servicio Meteorológico Nacional cada minuto.</p>{% endif %}
+  </div></div>
+</section>
+{% endif %}
+
+<main class="ancho contenido">
+  {% include "clima/_dispositivo.html" %}
+  <div class="dos-columnas">
+    <div class="columna-ancha">
+      {% if tarjetas %}<h2 class="titulo-lista">Vigentes en el país</h2>{% endif %}
+      {% for a in tarjetas %}
+      <button type="button" class="aviso" data-aviso="{{ a.id }}" aria-pressed="{% if a.id == elegida.id %}true{% else %}false{% endif %}">
+        <span class="aviso-icono" style="background: {{ a.color }}; color: {{ a.tinta }}"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ a.icono }}"/></svg></span>
+        <span class="aviso-texto"><strong>{{ a.titulo }}</strong><span>{{ a.zona }}</span></span>
+        <span class="aviso-nivel"><strong>{{ a.etiqueta }}</strong><span>{{ a.hasta }}</span></span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="columna-mapa">
+      <div class="satelite satelite-entero" data-satelite>
+        <div class="satelite-lienzo">
+          <img data-imagen src="{% url 'satelite_imagen' 'color' %}" alt="Mapa satelital de la Argentina con las zonas en alerta">
+          <svg class="zonas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {% for a in tarjetas reversed %}<g data-zona="{{ a.id }}" class="{% if a.id == elegida.id %}zona-elegida{% endif %}" style="fill: {{ a.color }}; stroke: {{ a.color }}">{% for p in a.poligonos %}<polygon points="{{ p }}"/>{% endfor %}</g>{% endfor %}
+          </svg>
+        </div>
+      </div>
+      <div class="colores">
+        <div><i style="background:#C9202F"></i><span><strong>Rojo</strong><br>Seguí instrucciones oficiales</span></div>
+        <div><i style="background:#F58A2C"></i><span><strong>Naranja</strong><br>Preparate</span></div>
+        <div><i style="background:#FFD23F"></i><span><strong>Amarillo</strong><br>Informate</span></div>
+        <div><i style="background:#2FA37C"></i><span><strong>Verde</strong><br>Sin riesgo</span></div>
+      </div>
+    </div>
+  </div>
+  <footer>Alertas y avisos: Servicio Meteorológico Nacional (CC BY 4.0).{% if ultima_lectura %} Última lectura: {{ ultima_lectura|date:"H:i" }}.{% endif %} Recomendaciones ante tornados: SINAGIR. Imagen: NOAA, GOES-19.</footer>
+</main>
+{% endblock %}

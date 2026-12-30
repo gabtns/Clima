@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: clima-argentina
+    runtime: python
+    plan: starter   # El plan gratis se duerme: sin visitas, no saldrían las alertas.
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: bash inicio.sh
+    healthCheckPath: /sin-conexion/
+    envVars:
+      - {key: PYTHON_VERSION, value: 3.13.5}
+      - {key: DEBUG, value: "0"}
+      - {key: ALLOWED_HOSTS, value: localhost}
+      - {key: SECRET_KEY, generateValue: true}
+      - {key: CLAVE_TAREAS, generateValue: true}
+      - {key: VAPID_PRIVADA, sync: false}
+      - {key: VAPID_PUBLICA, sync: false}
+      - {key: VAPID_CONTACTO, sync: false}
+      - {key: DATABASE_URL, sync: false}

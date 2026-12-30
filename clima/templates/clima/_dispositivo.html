@@ -1,0 +1,13 @@
+<section class="panel dispositivo" id="dispositivo" data-lat="{{ lugar.lat|stringformat:'.2f' }}" data-lon="{{ lugar.lon|stringformat:'.2f' }}" data-lugar="{{ lugar.nombre }}" hidden>
+  <div class="dispositivo-texto">
+    <h2 id="disp-titulo">Alertas en este dispositivo</h2>
+    <p id="disp-texto"></p>
+    <p id="disp-estado" class="estado" role="status"></p>
+  </div>
+  <div class="dispositivo-acciones">
+    <label class="casilla" id="disp-nivel-caja" hidden><input type="checkbox" id="disp-nivel"> Incluir alertas amarillas</label>
+    <button type="button" class="boton boton-fuerte" id="disp-activar" hidden></button>
+    <button type="button" class="boton" id="disp-prueba" hidden>Enviar una prueba</button>
+    <button type="button" class="boton" id="disp-desactivar" hidden>Desactivar</button>
+  </div>
+</section>

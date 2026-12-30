@@ -1,0 +1,123 @@
+{% extends "clima/base.html" %}{% load static %}
+{% block titulo %}{{ lugar.nombre }}: pronóstico y alertas{% endblock %}
+{% block cabeza %}<script defer src="{% static 'clima/js/pronostico.js' %}"></script>{% endblock %}
+{% block contenido %}
+<div class="escena-pagina">
+<div class="escena" aria-hidden="true">
+  <img id="fondo" src="{{ fondo }}" alt="">
+  <div id="capa" class="capa{% if datos.ahora.clima == 'lluvia' or datos.ahora.clima == 'tormenta' %} capa-lluvia{% elif datos.ahora.clima == 'nieve' %} capa-nieve{% endif %}"></div>
+</div>
+
+{% for a in locales|slice:":3" %}
+<a class="franja" href="{% url 'alertas' %}?aviso={{ a.id }}" style="background: {{ a.color }}; color: {{ a.tinta }}">
+  <div class="ancho franja-interior">
+    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ a.icono }}"/></svg>
+    <div class="franja-texto"><strong>{{ a.etiqueta }}: {{ a.titulo }}</strong><span>{{ lugar.nombre }}. {{ a.vigencia }}</span></div>
+    <span class="franja-boton">Qué hacer</span>
+  </div>
+</a>
+{% endfor %}
+
+<main class="ancho contenido">
+  <div class="lugares">
+    <form class="buscador" role="search" id="buscador">
+      <label for="buscar" class="oculto">Elegir localidad</label>
+      <input id="buscar" type="search" placeholder="{{ lugar.nombre }}{% if lugar.provincia %}, {{ lugar.provincia }}{% endif %}" autocomplete="off" aria-controls="resultados" aria-expanded="false">
+      <svg class="flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <ul id="resultados" hidden>
+        <li><button type="button" id="ubicarme">Usar mi ubicación</button></li>
+        {% for c in ciudades %}<li><a href="{% url 'pronostico' %}?ciudad={{ c.clave }}" {% if c.clave == lugar.clave %}aria-current="true"{% endif %}>{{ c.nombre }}</a></li>
+        {% endfor %}<li class="ayuda">Para otra localidad, escribí su nombre</li>
+      </ul>
+    </form>
+  </div>
+
+  <div class="dos-columnas">
+    <div class="columna-ancha">
+      {% if datos %}
+      <section class="ahora" aria-label="Tiempo en este momento">
+        <div>
+          <h1>{{ lugar.nombre }}{% if lugar.provincia %}<span>, {{ lugar.provincia }}</span>{% endif %}</h1>
+          <div class="momento" id="momento">{{ datos.ahora.momento }}</div>
+          <div class="temperatura">
+            <div class="grados"><span id="temp">{{ datos.ahora.temp }}</span>°</div>
+            <div>
+              <svg class="icono icono-grande" viewBox="0 0 24 24" aria-hidden="true"><path id="icono" d="{{ datos.ahora.icono }}"/></svg>
+              <div class="condicion" id="condicion">{{ datos.ahora.condicion }}</div>
+              <div>Máx. {{ datos.max }}°, mín. {{ datos.min }}°</div>
+            </div>
+          </div>
+        </div>
+        <dl class="medidas">
+          <dt>Sensación térmica</dt><dd><span id="sensacion">{{ datos.ahora.sensacion }}</span>°</dd>
+          <dt>Humedad</dt><dd><span id="humedad">{{ datos.ahora.humedad }}</span> %</dd>
+          <dt>Viento</dt><dd><span id="viento">{{ datos.ahora.viento }}</span> km/h</dd>
+          <dt>Ráfagas</dt><dd><span id="rafagas">{{ datos.ahora.rafagas }}</span> km/h</dd>
+          <dt>Presión</dt><dd><span id="presion">{{ datos.ahora.presion }}</span> hPa</dd>
+        </dl>
+      </section>
+
+      <section class="resumen" style="background: {{ datos.resumen.color }}; color: {{ datos.resumen.tinta }}">
+        <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ datos.resumen.icono }}"/></svg>
+        <div><strong>{{ datos.resumen.titulo }}</strong>{% if datos.resumen.texto %}<div>{{ datos.resumen.texto }}</div>{% endif %}</div>
+      </section>
+
+      <section class="panel">
+        <div class="titular"><h2>Lluvia hora por hora, en milímetros</h2><span>Tocá una hora para ver cómo va a estar</span></div>
+        <div class="grafico-marco" tabindex="-1">
+          {% if not datos.hay_lluvia %}<p class="grafico-vacio">Sin lluvia en las próximas 24 horas</p>{% endif %}
+          <div class="grafico" id="grafico">
+            {% for h in datos.horas %}
+            <button type="button" class="hora{% if h.nueva_fecha %} hora-nueva{% endif %}" data-i="{{ forloop.counter0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ h.momento }}: {{ h.temp }} grados, {{ h.condicion|lower }}, {% if h.mm %}lluvia {{ h.intensidad|lower }}, {{ h.mm_texto }} milímetros{% else %}sin lluvia{% endif %}">
+              <span class="hora-barra"><span class="mm">{{ h.mm_texto }}</span><span class="barra-lluvia" style="height: calc({{ h.alto }}px * var(--escala-lluvia, 1)); background: {{ h.color }}"></span></span>
+              <span class="hora-nombre">{{ h.etiqueta }}</span><span class="hora-temp">{{ h.temp }}°</span>
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="referencias">
+          <span><i style="background:#2FA37C"></i>Débil, hasta 2 mm/h</span><span><i style="background:#FFD23F"></i>Moderada, 2 a 15</span>
+          <span><i style="background:#F58A2C"></i>Fuerte, 15 a 30</span><span><i style="background:#E23744"></i>Muy fuerte, más de 30</span>
+        </div>
+      </section>
+      {{ datos.horas|json_script:"horas" }}
+      {% else %}
+      <section class="panel"><h1>{{ lugar.nombre }}</h1><p>{{ error }}. Probá de nuevo en unos minutos.</p><p><a class="boton" href="{{ request.get_full_path }}">Reintentar</a></p></section>
+      {% endif %}
+    </div>
+
+    <section class="panel panel-satelite">
+      <div class="titular"><h2>Imagen satelital</h2>
+        <div class="capas" role="group" aria-label="Capa"><button type="button" data-capa="color" aria-pressed="true">Color real</button><button type="button" data-capa="tormentas" aria-pressed="false">Tormentas</button></div></div>
+      <div class="satelite" data-satelite>
+        <div class="satelite-lienzo">
+          <img data-imagen src="{% url 'satelite_imagen' 'color' %}" data-color="{% url 'satelite_imagen' 'color' %}" data-tormentas="{% url 'satelite_imagen' 'tormentas' %}" alt="Argentina vista desde el satélite GOES-19">
+          <div class="pin" style="left: {{ pin.x|stringformat:'.2f' }}%; top: {{ pin.y|stringformat:'.2f' }}%"><i></i><span>{{ lugar.nombre }}</span></div>
+        </div>
+        <p class="satelite-error" hidden>La imagen satelital no está disponible en este momento.</p>
+      </div>
+      <div class="pie-satelite"><span data-tomada>Satélite GOES-19. Fuente: NOAA</span><a href="{% url 'satelite' %}">Ver en grande</a></div>
+    </section>
+  </div>
+
+  {% include "clima/_dispositivo.html" %}
+
+  {% if datos %}
+  <section class="panel panel-claro">
+    <div class="titular"><h2>Próximos 7 días</h2><span>Lluvia del día: débil hasta 10 mm, moderada hasta 30, fuerte hasta 60, muy fuerte más de 60</span></div>
+    <div class="dias">
+      {% for d in datos.dias %}
+      <div class="dia">
+        <div class="dia-cabeza"><strong>{{ d.dia }}</strong><svg class="icono" viewBox="0 0 24 24" role="img" aria-label="{{ d.condicion }}"><path d="{{ d.icono }}"/></svg></div>
+        <div class="dia-temp">{{ d.max }}° <span>{{ d.min }}°</span></div>
+        <div class="medidor"><i style="width: {{ d.ancho }}%; background: {{ d.color }}"></i></div>
+        <div class="dia-texto"><strong>{{ d.mm }} mm</strong><br>{{ d.texto }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  <footer>Pronóstico: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Alertas: Servicio Meteorológico Nacional (CC BY 4.0). Los colores de la lluvia indican la intensidad pronosticada y no reemplazan las alertas oficiales.</footer>
+</main>
+</div>
+{% endblock %}

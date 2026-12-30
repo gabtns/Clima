@@ -1,0 +1,48 @@
+{% load static %}<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block titulo %}Clima Argentina{% endblock %}</title>
+<meta name="description" content="Pronóstico, imagen satelital y alertas oficiales para toda la Argentina.">
+<meta name="theme-color" content="#0B1B2B">
+<meta name="csrf" content="{{ csrf_token }}">
+<meta name="vapid" content="{{ vapid_publica }}">
+<link rel="manifest" href="{% url 'manifiesto' %}">
+<link rel="icon" href="{% static 'clima/iconos/icono-192.png' %}">
+<link rel="apple-touch-icon" href="{% static 'clima/iconos/icono-180.png' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&family=Encode+Sans+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="{% static 'clima/css/app.css' %}">
+<script defer src="{% static 'clima/js/app.js' %}"></script>
+{% block cabeza %}{% endblock %}
+</head>
+<body>
+<header class="barra">
+  <div class="ancho barra-interior">
+    <a class="marca" href="{% url 'pronostico' %}">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#7CC4F0"/><circle cx="17" cy="12.5" r="5.5" fill="#FFD23F"/><path d="M5 21.5h24M5 27h24" stroke="#0B1B2B" stroke-width="2.6" stroke-linecap="round"/></svg>
+      Clima Argentina
+    </a>
+    {% if seccion %}
+    {% if alertas_demoradas %}
+    <details class="demora">
+      <summary aria-label="Problema con las alertas" title="Las alertas no están actualizadas"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3zM12 10v4.5M12 17.2v.1"/></svg></summary>
+      <p>{% if ultima_lectura %}No pudimos actualizar las alertas desde el {{ ultima_lectura|date:"j/n" }} a las {{ ultima_lectura|date:"H:i" }}.{% else %}Todavía no pudimos leer las alertas.{% endif %}
+      Consultá <a href="https://www.smn.gob.ar/alertas">smn.gob.ar/alertas</a>.</p>
+    </details>
+    {% endif %}
+    <div class="reloj" title="Hora de la Argentina"><span class="fecha-larga" id="fecha-larga">{% now "l j \d\e F \d\e Y" %}</span><span class="fecha-corta" id="fecha-corta">{% now "d/m/Y" %}</span><strong id="hora-actual">{% now "H:i" %}</strong></div>
+    {% endif %}
+    <nav class="menu" aria-label="Principal">
+      <a href="{% url 'pronostico' %}" {% if seccion == 'pronostico' %}aria-current="page"{% endif %}>Pronóstico</a>
+      <a href="{% url 'alertas' %}" {% if seccion == 'alertas' %}aria-current="page"{% endif %}>Alertas{% if alertas_cantidad %}<span class="globo{% if alertas_hay_rojo %} globo-rojo{% endif %}">{{ alertas_cantidad }}</span>{% endif %}</a>
+      <a href="{% url 'satelite' %}" {% if seccion == 'satelite' %}aria-current="page"{% endif %}>Satélite</a>
+    </nav>
+  </div>
+</header>
+{% block contenido %}{% endblock %}
+<footer class="pie"><div class="ancho">© {% now "Y" %} Eduardo Gabriel Alegre</div></footer>
+</body>
+</html>
