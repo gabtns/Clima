@@ -39,12 +39,12 @@ footer{font-size:14px;color:var(--suave);width:100%}
 .capa-nieve{opacity:.8;background-image:url(../fondos/capa-nieve.png);animation:nieva 11s linear infinite}
 @keyframes cae{to{background-position:-82px 512px}}@keyframes nieva{to{background-position:512px 512px}}
 
-.franja{position:relative;display:block;text-decoration:none;border-bottom:1px solid rgba(11,27,43,.35)}
-.franja-interior{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:12px}
-.franja-texto{flex:1 1 260px;min-width:0}.franja-texto strong{display:block;font-size:18px}.franja-texto span{font-size:15px;font-weight:500}
-.franja-boton{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:#fff;color:var(--tinta);font-weight:700}
+.chapas{display:flex;flex-wrap:wrap;gap:8px;min-width:0;list-style:none;margin:0;padding:0}.chapas li{min-width:0}
+.chapa{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 5px;border-radius:8px;background:rgba(11,27,43,.82);color:var(--texto);line-height:1.25;text-decoration:none}.chapa:hover{background:var(--azul);color:var(--texto)}
+.chapa-icono{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px}.chapa-icono .icono{width:20px;height:20px}
+.chapa-texto{min-width:0}.chapa-texto strong,.chapa-texto span{display:block}.chapa-texto strong{font-size:13.5px;font-weight:600}.chapa-texto span{font-size:12.5px;color:var(--suave)}
 
-.lugares{display:flex;flex-wrap:wrap;gap:8px}
+.lugares{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .buscador{position:relative;flex:1 1 150px;max-width:340px}.flecha{position:absolute;right:12px;top:50%;width:20px;height:20px;margin-top:-10px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .buscador input{appearance:none;width:100%;height:44px;padding:0 40px 0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.5);background:rgba(11,27,43,.9);color:var(--texto);font-size:16px}.buscador input::placeholder{color:var(--texto);opacity:1}.buscador input::-webkit-search-cancel-button{display:none}
 #resultados{position:absolute;z-index:4;top:50px;left:0;right:0;list-style:none;background:var(--texto);border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -119,7 +119,7 @@ footer{font-size:14px;color:var(--suave);width:100%}
   .barra{padding-top:env(safe-area-inset-top)}
   .menu{position:fixed;z-index:9;left:0;right:0;bottom:0;padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:var(--tinta);border-top:1px solid var(--linea)}
   .menu a{flex:1;justify-content:center;padding:0 6px;min-height:52px}
-  .buscador{max-width:none}
+  .buscador{flex-basis:100%;max-width:none}.chapas{gap:6px}
   .barra-interior{flex-wrap:nowrap;gap:8px}.marca{gap:8px;font-size:17px;white-space:nowrap}.fecha-larga{display:none}.fecha-corta{display:block}.reloj{font-size:13px}.reloj strong{font-size:16px}
   .demora p{position:fixed;top:calc(66px + env(safe-area-inset-top));left:16px;right:16px;width:auto}
   .contenido{padding-block:14px 24px}
@@ -140,11 +140,11 @@ footer{font-size:14px;color:var(--suave);width:100%}
   .ancho{padding-inline:24px}.contenido{padding-block:12px 20px;gap:14px}
   .icono{width:24px;height:24px}.icono-grande{width:38px;height:38px}
   .panel{padding:14px 16px}.titular>span,footer{font-size:12.5px}
-  .boton,.franja-boton,.casilla,.capas button,.pie-satelite a,.telefonos a{min-height:36px;font-size:13.5px}
+  .boton,.casilla,.capas button,.pie-satelite a,.telefonos a{min-height:36px;font-size:13.5px}
   .boton{padding:0 12px}
   .barra-interior{padding-block:6px}.marca{font-size:17px}.marca svg{width:28px;height:28px}.menu a{min-height:38px;padding:0 14px}
   .reloj{font-size:12.5px}.reloj strong{font-size:15.5px}.demora summary{width:38px;height:38px}
-  .franja-interior{padding-block:8px}.franja-texto strong{font-size:15.5px}.franja-texto span{font-size:13.5px}
+  .chapa{min-height:36px;padding-block:2px}.chapa-icono{width:28px;height:28px}.chapa-icono .icono{width:18px;height:18px}.chapa-texto strong{font-size:12.5px}.chapa-texto span{font-size:11.5px}
   .lugares{gap:6px}.buscador input{height:36px;font-size:14px}#resultados{top:42px}#resultados a,#resultados span,#resultados button{padding:6px 14px}#resultados .ayuda{padding:7px 14px}
   .dos-columnas{gap:14px}.columna-ancha{flex-basis:460px;gap:12px}
   .ahora{gap:14px 24px;padding:0}.ahora h1 span{font-size:16px}

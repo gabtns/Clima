@@ -8,16 +8,6 @@
   <div id="capa" class="capa{% if datos.ahora.clima == 'lluvia' or datos.ahora.clima == 'tormenta' %} capa-lluvia{% elif datos.ahora.clima == 'nieve' %} capa-nieve{% endif %}"></div>
 </div>
 
-{% for a in locales|slice:":3" %}
-<a class="franja" href="{% url 'alertas' %}?aviso={{ a.id }}" style="background: {{ a.color }}; color: {{ a.tinta }}">
-  <div class="ancho franja-interior">
-    <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ a.icono }}"/></svg>
-    <div class="franja-texto"><strong>{{ a.etiqueta }}: {{ a.titulo }}</strong><span>{{ lugar.nombre }}. {{ a.vigencia }}</span></div>
-    <span class="franja-boton">Qué hacer</span>
-  </div>
-</a>
-{% endfor %}
-
 <main class="ancho contenido">
   <div class="lugares">
     <form class="buscador" role="search" id="buscador">
@@ -30,6 +20,13 @@
         {% endfor %}<li class="ayuda">Para otra localidad, escribí su nombre</li>
       </ul>
     </form>
+    {% if locales %}<ul class="chapas" aria-label="Alertas en {{ lugar.nombre }}">
+      {% for a in locales|slice:":3" %}<li><a class="chapa" href="{% url 'alertas' %}?aviso={{ a.id }}" title="Ver qué hacer">
+        <span class="chapa-icono" style="background: {{ a.color }}; color: {{ a.tinta }}"><svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ a.icono }}"/></svg></span>
+        <span class="chapa-texto"><strong>{{ a.etiqueta }}: {{ a.titulo }}</strong><span>{{ a.vigencia }}</span></span>
+      </a></li>
+      {% endfor %}
+    </ul>{% endif %}
   </div>
 
   <div class="dos-columnas">
