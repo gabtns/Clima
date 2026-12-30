@@ -15,14 +15,14 @@
     <div data-solo="nubes" hidden><h2>Cómo leer la animación</h2>
       <div class="escala escala-nubes"></div><div class="escala-texto"><span>Despejado</span><span>Cubierto</span></div>
       <div class="escala escala-prob"></div><div class="escala-texto"><span>Lluvia poco probable</span><span>Muy probable</span></div>
-      <p class="nota">Es un pronóstico aproximado, no una imagen real. Fuente: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Mapa: Natural Earth.</p></div>
+      <p class="nota">Es un pronóstico, no una imagen real: la cantidad de nubes, su rumbo y la lluvia salen de los datos; la forma de cada nube es ilustrativa. Fuente: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Mapa: Natural Earth.</p></div>
     <div data-solo="color"><h2>Cómo leer la imagen</h2><p>Lo blanco son nubes. Cuanto más blanca y compacta se ve una mancha, más espesa es la nube.</p></div>
   </div>
   <figure class="satelite-figura">
     <div class="satelite satelite-entero"><div class="satelite-lienzo">
       <img data-imagen src="{% url 'satelite_imagen' 'color' %}" data-color="{% url 'satelite_imagen' 'color' %}" data-tormentas="{% url 'satelite_imagen' 'tormentas' %}" alt="Argentina vista desde el satélite GOES-19">
       <div class="nubes" id="nubes" data-url="{% url 'nubes' %}" hidden>
-        <img src="{% static 'clima/mapa/tierra.svg' %}" alt="Mapa con el movimiento previsto de las nubes"><canvas id="nubes-lienzo" width="180" height="186"></canvas><img src="{% static 'clima/mapa/limites.svg' %}" alt="">
+        <img src="{% static 'clima/mapa/tierra.svg' %}" alt="Mapa con el movimiento previsto de las nubes"><canvas aria-hidden="true" id="nubes-lienzo"></canvas><img src="{% static 'clima/mapa/limites.svg' %}" alt="">
       </div>
       {% for p in puntos %}<div class="pin pin-{{ p.lado }}" style="left: {{ p.x|stringformat:'.2f' }}%; top: {{ p.y|stringformat:'.2f' }}%"><i></i><span>{{ p.nombre }}</span></div>{% endfor %}
     </div><p class="satelite-error" hidden>La imagen satelital no está disponible en este momento.</p></div>

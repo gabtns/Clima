@@ -6,7 +6,7 @@ from django.core.management.base import BaseCommand
 from django.db import close_old_connections
 from django.utils import timezone
 
-from clima.servicios import lector, notificaciones
+from clima.servicios import lector, notificaciones, nubes
 
 
 class Command(BaseCommand):
@@ -34,5 +34,8 @@ class Command(BaseCommand):
                 if not opciones["continuo"]:
                     raise
                 self.stderr.write(f"Error en el ciclo, se reintenta: {error!r}")
+            if opciones["continuo"]:
+                # Deja lista la animación de nubes, aparte para no demorar los avisos.
+                threading.Thread(target=nubes.obtener, daemon=True).start()
             if not opciones["continuo"] or frenar.wait(max(1, max(30, opciones["cada"]) - (time.monotonic() - comienzo))):
                 return
