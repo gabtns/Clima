@@ -45,7 +45,9 @@ El teléfono exige una dirección segura (https), así que para probar ahí hay 
 
 `inicio.sh` arranca la web y el lector juntos, en un solo servicio.
 
-**El plan gratis no alcanza.** Se duerme a los 15 minutos sin visitas y, dormido, no lee avisos. Además, la base gratuita vence a los 30 días y se pierden los dispositivos registrados. Solo para hacer pruebas, un reloj externo (como cron-job.org) puede mandar cada minuto un POST a `/tareas/leer-avisos/` con la cabecera `Authorization: Bearer CLAVE_TAREAS`.
+**Plan gratis.** `render.yaml` usa el plan gratis, que se duerme a los 15 minutos sin visitas y, dormido, no lee avisos. Para mantenerlo despierto, programá en un reloj externo (como cron-job.org) una visita a `/sin-conexion/` cada 10 minutos. Aun así puede haber cortes: para alertas confiables, cambiá a `plan: starter`. La base gratuita de Render vence a los 30 días y se pierden los dispositivos registrados.
+
+Si el lector no puede correr junto a la web, el reloj también puede mandar cada minuto un POST a `/tareas/leer-avisos/` con la cabecera `Authorization: Bearer CLAVE_TAREAS`.
 
 ## 3. Activar las alertas en el teléfono
 

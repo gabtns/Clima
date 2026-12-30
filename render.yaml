@@ -2,7 +2,7 @@ services:
   - type: web
     name: clima-argentina
     runtime: python
-    plan: starter   # El plan gratis se duerme: sin visitas, no saldrían las alertas.
+    plan: free   # Se duerme a los 15 minutos sin visitas: ver el README para mantenerla despierta.
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
     startCommand: bash inicio.sh
     healthCheckPath: /sin-conexion/
