@@ -21,7 +21,7 @@ footer{font-size:14px;color:var(--suave);width:100%}
 
 .barra{position:relative;z-index:5;background:var(--tinta);border-bottom:1px solid var(--linea)}
 .barra-interior{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px;padding-block:12px}
-.marca{display:flex;align-items:center;gap:12px;margin-right:auto;font-size:20px;font-weight:700;color:var(--texto);text-decoration:none}
+.marca img{display:block}.marca{display:flex;align-items:center;gap:12px;margin-right:auto;font-size:20px;font-weight:700;color:var(--texto);text-decoration:none}
 .menu{display:flex;gap:6px}
 .menu a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;color:#D3DEE8;font-weight:500;text-decoration:none}
 .menu a[aria-current]{background:rgba(124,196,240,.18);color:var(--texto);font-weight:600}
@@ -142,7 +142,7 @@ footer{font-size:14px;color:var(--suave);width:100%}
   .panel{padding:14px 16px}.titular>span,footer{font-size:12.5px}
   .boton,.casilla,.capas button,.pie-satelite a,.telefonos a{min-height:36px;font-size:13.5px}
   .boton{padding:0 12px}
-  .barra-interior{padding-block:6px}.marca{font-size:17px}.marca svg{width:28px;height:28px}.menu a{min-height:38px;padding:0 14px}
+  .barra-interior{padding-block:6px}.marca{font-size:17px}.marca img{width:34px;height:34px}.menu a{min-height:38px;padding:0 14px}
   .reloj{font-size:12.5px}.reloj strong{font-size:15.5px}.demora summary{width:38px;height:38px}
   .chapa{min-height:36px;padding-block:2px}.chapa-icono{width:28px;height:28px}.chapa-icono .icono{width:18px;height:18px}.chapa-texto strong{font-size:12.5px}.chapa-texto span{font-size:11.5px}
   .lugares{gap:6px}.buscador input{height:36px;font-size:14px}#resultados{top:42px}#resultados a,#resultados span,#resultados button{padding:6px 14px}#resultados .ayuda{padding:7px 14px}
@@ -168,7 +168,6 @@ footer{font-size:14px;color:var(--suave);width:100%}
 }
 @media (min-width:761px) and (max-width:850px){.panel-satelite .satelite,.columna-mapa .satelite{max-width:460px;margin-inline:auto}}
 @media (min-width:761px) and (max-width:900px){.barra-interior{gap:12px 18px}.fecha-larga{display:none}.fecha-corta{display:block}}
-@media (max-width:370px){.marca svg{display:none}}
 
 /* Pie de página: queda abajo de todo aunque la página sea corta. */
 body{display:flex;flex-direction:column;min-height:100vh}
@@ -179,3 +178,26 @@ body{display:flex;flex-direction:column;min-height:100vh}
 .nubes-control{display:flex;align-items:center;gap:14px;margin-top:10px}.nubes-control .boton{flex:none;min-width:112px}.nubes-control input{flex:1 1 80px;min-width:0;height:36px;accent-color:var(--celeste)}.nubes-control strong{flex:0 1 auto;min-width:126px;text-align:right;font-variant-numeric:tabular-nums}
 .escala-nubes{background:linear-gradient(90deg,#27506B,#F0F5FA)}.escala-prob{margin-top:12px;background:linear-gradient(90deg,#F0F5FA,#1C78F5)}.nota{margin-top:12px}
 @media (max-width:760px){.satelite-figura{order:-1}.nubes-control{gap:10px}.nubes-control .boton{min-width:96px;padding:0 10px}}
+
+/* Teléfonos: íconos y textos centrados. */
+@media (max-width:760px){
+  body{text-align:center}
+  .barra-interior{position:relative;flex-direction:column;gap:2px;padding-block:8px}
+  .marca{margin:0}.marca img{width:36px;height:36px}
+  .reloj{flex-direction:row;align-items:baseline;gap:8px}
+  .demora{position:absolute;right:10px;top:50%;margin-top:-22px}.demora p{top:calc(84px + env(safe-area-inset-top))}
+  .lugares,.chapas,.referencias,.capas,.pie-satelite,.telefonos,.dispositivo-acciones{justify-content:center}
+  .chapas{display:grid;margin-inline:auto}.chapa-texto{flex:1}
+  .buscador input{padding-inline:40px;text-align:center}#resultados a,#resultados span,#resultados button{text-align:center}
+  .titular,.panel-satelite .titular{flex-direction:column;align-items:center}
+  .ahora{flex-direction:column;flex-wrap:nowrap;align-items:center}.temperatura{justify-content:center}.temperatura .icono-grande{margin-inline:auto}
+  .medidas{grid-template-columns:1fr 1fr}.medidas dt{text-align:right}.medidas dd{text-align:left}
+  .resumen{flex-direction:column;gap:8px}
+  .dispositivo{flex-direction:column}.dispositivo-texto{flex:none}.casilla{justify-content:center}
+  .dia-cabeza{flex-direction:column;justify-content:center;gap:4px}
+  .portada-interior{flex-direction:column}.portada-texto{flex:none;width:100%;align-items:center}
+  .pasos{flex:none;width:100%}.pasos li{padding-left:0}.pasos li::before{position:static;display:block;margin:0 auto 4px}
+  .aviso{flex-direction:column;text-align:center;padding:12px}.aviso-texto{flex:none}.aviso-nivel{padding-left:0;text-align:center}
+  .colores div{flex-direction:column;align-items:center;gap:6px}
+  .satelite-lado{text-align:center}.opciones button{text-align:center}
+}
