@@ -1,5 +1,6 @@
-{% extends "clima/base.html" %}
+{% extends "clima/base.html" %}{% load static %}
 {% block titulo %}Argentina desde el satélite{% endblock %}
+{% block cabeza %}<script defer src="{% static 'clima/js/nubes.js' %}"></script>{% endblock %}
 {% block contenido %}
 <main class="ancho contenido dos-columnas pagina-satelite" data-satelite>
   <div class="satelite-lado">
@@ -8,15 +9,28 @@
     <div class="opciones" role="group" aria-label="Tipo de imagen">
       <button type="button" data-capa="color" aria-pressed="true"><strong>Color real</strong><span>Como lo vería una persona desde el espacio. De noche se ven las nubes en gris azulado.</span></button>
       <button type="button" data-capa="tormentas" aria-pressed="false"><strong>Tormentas</strong><span>Pinta las nubes más altas y frías, donde se forman las tormentas</span></button>
+      <button type="button" data-capa="nubes" aria-pressed="false"><strong>Nubes previstas</strong><span>Animación de cómo se moverían las nubes en las próximas 24 horas</span></button>
     </div>
     <div data-solo="tormentas" hidden><h2>Cómo leer los colores</h2><div class="escala"></div><div class="escala-texto"><span>Nube alta</span><span>Tormenta</span><span>Tormenta intensa</span></div></div>
+    <div data-solo="nubes" hidden><h2>Cómo leer la animación</h2>
+      <div class="escala escala-nubes"></div><div class="escala-texto"><span>Despejado</span><span>Cubierto</span></div>
+      <div class="escala escala-prob"></div><div class="escala-texto"><span>Lluvia poco probable</span><span>Muy probable</span></div>
+      <p class="nota">Es un pronóstico aproximado, no una imagen real. Fuente: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Mapa: Natural Earth.</p></div>
     <div data-solo="color"><h2>Cómo leer la imagen</h2><p>Lo blanco son nubes. Cuanto más blanca y compacta se ve una mancha, más espesa es la nube.</p></div>
   </div>
   <figure class="satelite-figura">
     <div class="satelite satelite-entero"><div class="satelite-lienzo">
       <img data-imagen src="{% url 'satelite_imagen' 'color' %}" data-color="{% url 'satelite_imagen' 'color' %}" data-tormentas="{% url 'satelite_imagen' 'tormentas' %}" alt="Argentina vista desde el satélite GOES-19">
+      <div class="nubes" id="nubes" data-url="{% url 'nubes' %}" hidden>
+        <img src="{% static 'clima/mapa/tierra.svg' %}" alt="Mapa con el movimiento previsto de las nubes"><canvas id="nubes-lienzo" width="180" height="186"></canvas><img src="{% static 'clima/mapa/limites.svg' %}" alt="">
+      </div>
       {% for p in puntos %}<div class="pin pin-{{ p.lado }}" style="left: {{ p.x|stringformat:'.2f' }}%; top: {{ p.y|stringformat:'.2f' }}%"><i></i><span>{{ p.nombre }}</span></div>{% endfor %}
     </div><p class="satelite-error" hidden>La imagen satelital no está disponible en este momento.</p></div>
+    <div class="nubes-control" data-solo="nubes" hidden>
+      <button type="button" class="boton boton-fuerte" id="nubes-play" disabled>Reproducir</button>
+      <label for="nubes-hora" class="oculto">Hora del pronóstico</label><input type="range" id="nubes-hora" min="0" max="24" value="0" step="1" disabled>
+      <strong id="nubes-texto"></strong>
+    </div>
     <figcaption>Satélite GOES-19. Fuente: NOAA/NESDIS/STAR</figcaption>
   </figure>
 </main>

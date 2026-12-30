@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.cache import never_cache
+from django.views.decorators.gzip import gzip_page
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_safe
 
@@ -20,7 +21,7 @@ from .ciudades import PRINCIPALES
 
 from .models import Aviso, Estado, Suscripcion
 from .proteccion import excedido
-from .servicios import geometria, lector, notificaciones, presentacion, pronostico as servicio_pronostico, satelite as servicio_satelite
+from .servicios import geometria, lector, notificaciones, nubes as servicio_nubes, presentacion, pronostico as servicio_pronostico, satelite as servicio_satelite
 
 # Rectángulo que contiene a la Argentina continental e islas.
 LIMITES = {"lat": (-56, -21), "lon": (-74, -53)}
@@ -102,6 +103,17 @@ def satelite_imagen(request, capa):
     respuesta = HttpResponse(ruta.read_bytes(), content_type="image/jpeg")
     respuesta["Cache-Control"] = "public, max-age=300"
     respuesta["X-Tomada"] = datetime.fromtimestamp(ruta.stat().st_mtime, tz.utc).isoformat()
+    return respuesta
+
+
+@gzip_page
+@require_safe
+def nubes(request):
+    datos = servicio_nubes.obtener()
+    if datos is None:
+        return JsonResponse({"error": "No pudimos obtener el pronóstico de nubes"}, status=503)
+    respuesta = HttpResponse(datos, content_type="application/json")
+    respuesta["Cache-Control"] = "public, max-age=600"
     return respuesta
 
 

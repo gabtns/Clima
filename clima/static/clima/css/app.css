@@ -173,3 +173,9 @@ footer{font-size:14px;color:var(--suave);width:100%}
 /* Pie de página: queda abajo de todo aunque la página sea corta. */
 body{display:flex;flex-direction:column;min-height:100vh}
 .pie{margin-top:auto;padding:12px 0;border-top:1px solid var(--linea);background:var(--tinta);text-align:center}
+
+/* Animación de nubes previstas */
+.nubes{position:absolute;inset:0}.nubes>*{position:absolute;inset:0;width:100%;height:100%}
+.nubes-control{display:flex;align-items:center;gap:14px;margin-top:10px}.nubes-control .boton{flex:none;min-width:112px}.nubes-control input{flex:1 1 80px;min-width:0;height:36px;accent-color:var(--celeste)}.nubes-control strong{flex:0 1 auto;min-width:126px;text-align:right;font-variant-numeric:tabular-nums}
+.escala-nubes{background:linear-gradient(90deg,#27506B,#F0F5FA)}.escala-prob{margin-top:12px;background:linear-gradient(90deg,#F0F5FA,#1C78F5)}.nota{margin-top:12px}
+@media (max-width:760px){.satelite-figura{order:-1}.nubes-control{gap:10px}.nubes-control .boton{min-width:96px;padding:0 10px}}

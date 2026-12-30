@@ -47,7 +47,7 @@ document.querySelectorAll('[data-satelite]').forEach((caja) => {
   zona.querySelectorAll('[data-capa]').forEach((b) => b.addEventListener('click', () => {
     zona.querySelectorAll('[data-capa]').forEach((o) => o.setAttribute('aria-pressed', o === b));
     zona.querySelectorAll('[data-solo]').forEach((o) => { o.hidden = o.dataset.solo !== b.dataset.capa; });
-    img.src = img.dataset[b.dataset.capa];
+    if (img.dataset[b.dataset.capa]) img.src = img.dataset[b.dataset.capa];  // "nubes" la maneja nubes.js
   }));
 });
 

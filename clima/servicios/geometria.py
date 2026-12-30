@@ -56,3 +56,16 @@ def a_porcentaje(lat, lon):
 
 def a_svg(poligono):
     return " ".join("%s,%s" % a_porcentaje(lat, lon) for lat, lon in poligono)
+
+
+def a_coordenadas(x, y):
+    """La cuenta inversa de a_porcentaje: latitud y longitud de un punto del recorte."""
+    este, norte = (x / 100 - _CX) / _KX, (y / 100 - _CY) / _KY
+    k = (_A / _B) ** 2
+    a = math.sin(este) ** 2 + math.cos(este) ** 2 * (math.cos(norte) ** 2 + k * math.sin(norte) ** 2)
+    b = -2 * _H * math.cos(este) * math.cos(norte)
+    distancia = (-b - math.sqrt(b * b - 4 * a * (_H**2 - _A**2))) / (2 * a)
+    px = _H - distancia * math.cos(este) * math.cos(norte)
+    py = distancia * math.sin(este)
+    pz = distancia * math.cos(este) * math.sin(norte)
+    return round(math.degrees(math.atan(k * pz / math.hypot(px, py))), 2), round(_LON0 + math.degrees(math.atan2(py, px)), 2)

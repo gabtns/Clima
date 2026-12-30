@@ -7,6 +7,7 @@ urlpatterns = [
     path("alertas/", views.alertas, name="alertas"),
     path("satelite/", views.satelite, name="satelite"),
     path("satelite/<str:capa>.jpg", views.satelite_imagen, name="satelite_imagen"),
+    path("satelite/nubes.json", views.nubes, name="nubes"),
     path("sin-conexion/", views.sin_conexion, name="sin_conexion"),
     path("api/lugares/", views.lugares, name="lugares"),
     path("api/avisos/activar/", views.activar, name="activar"),
