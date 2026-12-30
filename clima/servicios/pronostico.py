@@ -7,6 +7,8 @@ from datetime import datetime
 import requests
 from django.core.cache import cache
 
+from clima.models import Aviso
+
 from .presentacion import ICONOS, fondo
 
 log = logging.getLogger(__name__)
@@ -143,6 +145,7 @@ def interpretar(datos):
         hora.update({
             "hora": cuando.hour, "etiqueta": "Ahora" if i == desde else str(cuando.hour), "mm": mm, "mm_texto": coma(mm) if mm else "",
             "nivel": nivel, "intensidad": INTENSIDAD[nivel][0], "color": INTENSIDAD[nivel][1], "nueva_fecha": cuando.hour == 0 and i != desde,
+            "fuente": "Pronóstico",
             "momento": f"{DIAS_LARGOS[cuando.weekday()]} {cuando.day} de {MESES[cuando.month - 1]}, " + ("ahora" if i == desde else f"{cuando.hour} h"),
         })
         horas.append(hora)
@@ -190,9 +193,30 @@ def _resumen(horas):
     }
 
 
-def obtener(lat, lon):
+def con_lo_que_pasa(datos, alertas):
+    """Ajusta la frase de resumen: no puede contradecir la lluvia medida ni quitarle peso a una alerta."""
+    resumen = datos["resumen"]
+    if datos.get("llueve"):
+        previsto = resumen["titulo"] if resumen["nivel"] else "El pronóstico no la había previsto y no indica cuánto va a durar"
+        color, tinta = AVISO[max(1, resumen["nivel"])]
+        if datos["ahora"]["clima"] in ("tormenta", "granizo"):
+            resumen["texto"] = "Quedate bajo techo mientras haya rayos."
+        resumen.update({"titulo": f"Ahora: {datos['ahora']['condicion'].lower()}", "texto": f"{previsto}. {resumen['texto']}".strip(),
+                        "color": color, "tinta": tinta, "icono": datos["ahora"]["icono"]})
+    grave = next((a for a in alertas if a["inmediato"] or a["nivel"] >= Aviso.NARANJA), None)
+    if grave:
+        frase = previsto if datos.get("llueve") else resumen["titulo"]
+        resumen.update({"titulo": f"{grave['etiqueta']}: {grave['titulo'].lower()}", "color": grave["color"], "tinta": grave["tinta"], "icono": ICONOS["atencion"],
+                        "texto": f"{grave['vigencia']}. Seguí las indicaciones oficiales. Pronóstico: {frase[:1].lower() + frase[1:]}."})
+    return datos
+
+
+def obtener(lat, lon, medicion=lambda: None):
+    from . import observacion  # Acá para no importarse mutuamente.
     try:
-        return interpretar(_datos(lat, lon))
+        crudos = _datos(lat, lon)
+        datos = interpretar(crudos)
+        return observacion.aplicar(datos, medicion(), crudos["current"]["weather_code"], crudos["current"]["is_day"])
     except (KeyError, ValueError, IndexError, TypeError) as causa:
         raise ErrorPronostico("El pronóstico llegó incompleto") from causa
 

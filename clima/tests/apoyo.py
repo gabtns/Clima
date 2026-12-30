@@ -2,6 +2,7 @@ import base64
 import os
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest import mock
 from zoneinfo import ZoneInfo
 
 from cryptography.hazmat.primitives import serialization
@@ -16,6 +17,13 @@ ROSARIO, SAN_FRANCISCO, BUENOS_AIRES = (-32.95, -60.64), (-31.43, -62.28), (-34.
 
 def archivo(nombre):
     return (Path(__file__).parent / "datos" / nombre).read_bytes()
+
+
+def sin_aeropuertos(prueba):
+    """Las pruebas no salen a internet."""
+    parche = mock.patch("clima.servicios.observacion._bajar", return_value=[])
+    parche.start()
+    prueba.addCleanup(parche.stop)
 
 
 def b64(datos):

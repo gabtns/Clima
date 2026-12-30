@@ -57,7 +57,7 @@ footer{font-size:14px;color:var(--suave);width:100%}
 .dos-columnas{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
 .columna-ancha{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
 .ahora{flex:1 0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px 32px;padding:8px 0}
-.ahora h1 span{font-size:20px;font-weight:500;letter-spacing:0}.momento{color:#E3EBF2}
+.ahora h1 span{font-size:20px;font-weight:500;letter-spacing:0}.momento{color:#E3EBF2}.fuente{color:#E3EBF2;font-size:13px}
 .temperatura{display:flex;align-items:center;gap:22px;margin-top:6px}
 .grados{font:600 136px/1 var(--cond);letter-spacing:-.03em}.condicion{font-size:24px;font-weight:700;line-height:1.2}
 .medidas{display:grid;grid-template-columns:auto auto;gap:6px 20px;padding:16px 20px;border-radius:10px;background:rgba(11,27,43,.82);font-size:15px}.medidas dt{color:var(--suave)}.medidas dd{font-weight:600;text-align:right}

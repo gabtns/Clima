@@ -9,13 +9,14 @@ from django.utils import timezone
 from clima.models import Aviso, Suscripcion
 from clima.servicios import notificaciones, pronostico
 
-from .apoyo import Telefono, pronostico as datos_pronostico, vapid
+from .apoyo import Telefono, pronostico as datos_pronostico, sin_aeropuertos, vapid
 
 
 @override_settings(**vapid())
 class Seguridad(TestCase):
     def setUp(self):
         cache.clear()
+        sin_aeropuertos(self)
 
     def activar(self, nombre="a", **cambios):
         datos = {"dispositivo": Telefono(nombre).json(), "lugar": "Rosario", "lat": -32.95, "lon": -60.64, "nivel": 2, **cambios}

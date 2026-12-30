@@ -79,6 +79,7 @@ Se avisa a quien está dentro de la zona que marca el SMN o a menos de 5 km del 
 | `clima/servicios/smn.py` | Lee y corrige los avisos del SMN |
 | `clima/servicios/notificaciones.py` | Decide a quién avisar y envía |
 | `clima/servicios/pronostico.py` | Pronóstico, límites y colores de la lluvia |
+| `clima/servicios/observacion.py` | Tiempo medido en el aeropuerto más cercano, para el "Ahora" |
 | `clima/servicios/satelite.py` | Baja y recorta la imagen del GOES-19 |
 | `clima/servicios/presentacion.py` | Textos, íconos, fondos y consejos |
 | `clima/ciudades.py` | Ciudades de acceso rápido |

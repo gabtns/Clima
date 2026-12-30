@@ -36,6 +36,7 @@
         <div>
           <h1>{{ lugar.nombre }}{% if lugar.provincia %}<span>, {{ lugar.provincia }}</span>{% endif %}</h1>
           <div class="momento" id="momento">{{ datos.ahora.momento }}</div>
+          <div class="fuente" id="fuente">{{ datos.ahora.fuente }}</div>
           <div class="temperatura">
             <div class="grados"><span id="temp">{{ datos.ahora.temp }}</span>°</div>
             <div>
@@ -62,10 +63,10 @@
       <section class="panel">
         <div class="titular"><h2>Lluvia hora por hora, en milímetros</h2><span>Tocá una hora para ver cómo va a estar</span></div>
         <div class="grafico-marco" tabindex="-1">
-          {% if not datos.hay_lluvia %}<p class="grafico-vacio">Sin lluvia en las próximas 24 horas</p>{% endif %}
+          {% if not datos.hay_lluvia and not datos.llueve %}<p class="grafico-vacio">Sin lluvia en las próximas 24 horas</p>{% endif %}
           <div class="grafico" id="grafico">
             {% for h in datos.horas %}
-            <button type="button" class="hora{% if h.nueva_fecha %} hora-nueva{% endif %}" data-i="{{ forloop.counter0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ h.momento }}: {{ h.temp }} grados, {{ h.condicion|lower }}, {% if h.mm %}lluvia {{ h.intensidad|lower }}, {{ h.mm_texto }} milímetros{% else %}sin lluvia{% endif %}">
+            <button type="button" class="hora{% if h.nueva_fecha %} hora-nueva{% endif %}" data-i="{{ forloop.counter0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ h.momento }}: {{ h.temp }} grados, {{ h.condicion|lower }}, {% if h.mm %}lluvia {{ h.intensidad|lower }}, {{ h.mm_texto }} milímetros{% elif forloop.first and datos.llueve %}lluvia no prevista por el pronóstico{% else %}sin lluvia{% endif %}">
               <span class="hora-barra"><span class="mm">{{ h.mm_texto }}</span><span class="barra-lluvia" style="height: calc({{ h.alto }}px * var(--escala-lluvia, 1)); background: {{ h.color }}"></span></span>
               <span class="hora-nombre">{{ h.etiqueta }}</span><span class="hora-temp">{{ h.temp }}°</span>
             </button>
@@ -114,7 +115,7 @@
     </div>
   </section>
   {% endif %}
-  <footer>Pronóstico: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Alertas: Servicio Meteorológico Nacional (CC BY 4.0). Los colores de la lluvia indican la intensidad pronosticada y no reemplazan las alertas oficiales.</footer>
+  <footer>Pronóstico: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Tiempo observado en aeropuertos: <a href="https://aviationweather.gov/">NOAA</a>. Alertas: Servicio Meteorológico Nacional (CC BY 4.0). Los colores de la lluvia indican la intensidad pronosticada y no reemplazan las alertas oficiales.</footer>
 </main>
 </div>
 {% endblock %}

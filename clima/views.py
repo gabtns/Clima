@@ -21,7 +21,7 @@ from .ciudades import PRINCIPALES
 
 from .models import Aviso, Estado, Suscripcion
 from .proteccion import excedido
-from .servicios import geometria, lector, notificaciones, nubes as servicio_nubes, presentacion, pronostico as servicio_pronostico, satelite as servicio_satelite
+from .servicios import geometria, lector, notificaciones, nubes as servicio_nubes, observacion, presentacion, pronostico as servicio_pronostico, satelite as servicio_satelite
 
 # Rectángulo que contiene a la Argentina continental e islas.
 LIMITES = {"lat": (-56, -21), "lon": (-74, -53)}
@@ -56,10 +56,13 @@ def pronostico(request):
         # Lo que ya está guardado no gasta la cuota de Open-Meteo y no se limita.
         if not servicio_pronostico.guardado(lugar["lat"], lugar["lon"]) and excedido(request, "pronostico", 60, 3600):
             raise servicio_pronostico.ErrorPronostico("Hiciste demasiadas consultas")
-        datos = servicio_pronostico.obtener(lugar["lat"], lugar["lon"])
+        hilo = observacion.pedir()  # Se busca a la vez que el pronóstico, para no sumar esperas.
+        datos = servicio_pronostico.obtener(lugar["lat"], lugar["lon"], lambda: observacion.cercana(lugar["lat"], lugar["lon"], hilo))
     except servicio_pronostico.ErrorPronostico as problema:
         error = str(problema)
     locales = presentacion.vigentes_en(lugar["lat"], lugar["lon"])
+    if datos:
+        servicio_pronostico.con_lo_que_pasa(datos, locales)
     x, y = geometria.a_porcentaje(lugar["lat"], lugar["lon"])
     return render(request, "clima/pronostico.html", {
         "seccion": "pronostico", "lugar": lugar, "datos": datos, "error": error, "locales": locales,

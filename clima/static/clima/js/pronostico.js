@@ -7,7 +7,7 @@
     botones.forEach((b) => b.addEventListener('click', () => {
       const h = horas[Number(b.dataset.i)];
       botones.forEach((o) => o.setAttribute('aria-pressed', o === b));
-      for (const c of ['temp', 'condicion', 'momento', 'sensacion', 'humedad', 'viento', 'rafagas', 'presion']) document.getElementById(c).textContent = h[c];
+      for (const c of ['temp', 'condicion', 'momento', 'fuente', 'sensacion', 'humedad', 'viento', 'rafagas', 'presion']) document.getElementById(c).textContent = h[c];
       document.getElementById('icono').setAttribute('d', h.icono);
       const fondo = document.getElementById('fondo');
       if (fondo.getAttribute('src') !== h.fondo) fondo.src = h.fondo;

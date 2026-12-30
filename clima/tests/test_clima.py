@@ -11,7 +11,7 @@ from django.utils import timezone
 from clima.models import Aviso, Envio, Estado, Suscripcion
 from clima.servicios import geometria, lector, notificaciones, presentacion, pronostico, smn
 
-from .apoyo import AHORA, ALERTA, ARG, BUENOS_AIRES, INMEDIATO, ROSARIO, SAN_FRANCISCO, Telefono, archivo, pronostico as datos_pronostico, vapid
+from .apoyo import AHORA, ALERTA, ARG, BUENOS_AIRES, INMEDIATO, ROSARIO, SAN_FRANCISCO, Telefono, archivo, pronostico as datos_pronostico, sin_aeropuertos, vapid
 
 
 def en(momento):
@@ -61,6 +61,16 @@ class LecturaSMN(TestCase):
 
     def test_solo_sigue_enlaces_del_smn(self):
         self.assertEqual(smn.leer_canal(archivo("canal.xml")), [INMEDIATO, ALERTA])
+
+    def test_lee_el_canal_aunque_llegue_como_pagina_web(self):
+        item = '<div class="item"><div class="titulo">X</div><div class="link">\n<a href="%s" target="_blank">Ver XML CAP</a></div></div>'
+        pagina = "<!DOCTYPE html>\n<html><body><h1>Servicio Meteorologico Nacional - RSS CAP</h1>%s</body></html>\n"
+        completa = pagina % "".join(item % e for e in (INMEDIATO, ALERTA, "https://otro.example/x.xml"))
+        self.assertEqual(smn.leer_canal(completa.encode()), [INMEDIATO, ALERTA])
+        # Una página cortada, vacía o de error no puede dar por retiradas las alertas.
+        for mala in (completa[:-30], pagina % "", pagina % '<div class="item"></div>', "<!DOCTYPE html><html>Mantenimiento</html>"):
+            with self.assertRaises(smn.ErrorSMN):
+                smn.leer_canal(mala.encode())
 
     def test_reconoce_aviso_rojo_y_tornado(self):
         xml = archivo("inmediato.xml").replace(b"AVISO NARANJA", b"AVISO ROJO").replace(b"RAFAGAS", b"POSIBLE TORNADO")
@@ -249,6 +259,7 @@ class Api(TestCase):
 class Paginas(TestCase):
     def setUp(self):
         cache.clear()
+        sin_aeropuertos(self)
 
     def test_la_lluvia_se_muestra_en_la_hora_en_que_cae(self):
         d = pronostico.interpretar(datos_pronostico(lluvia={16: 18, 17: 22, 18: 9}))

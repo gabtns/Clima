@@ -3,6 +3,7 @@ import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta, timezone as tz
+from html import unescape
 from urllib.parse import urlparse
 
 import requests
@@ -46,15 +47,30 @@ def _texto(nodo, nombre):
     return (encontrados[0].text or "").strip() if encontrados else ""
 
 
+def _enlaces_de_pagina(contenido):
+    """
+    El SMN muestra el mismo canal como página web a los navegadores, y su caché a veces nos entrega esa versión.
+    Ante cualquier duda es un error: una lista incompleta daría por retiradas alertas que siguen vigentes.
+    """
+    pagina = contenido.decode("utf-8", "replace")
+    bloques = re.split(r'<div class="item">', pagina)[1:]
+    enlaces = [re.findall(r'href="([^"]+\.xml)"', bloque) for bloque in bloques]
+    if "RSS CAP" not in pagina or "</html>" not in pagina[-200:] or not enlaces or any(len(e) != 1 for e in enlaces):
+        raise ErrorSMN("El SMN devolvió una página web que no es la lista de alertas completa")
+    return [unescape(e[0]) for e in enlaces]
+
+
 def leer_canal(contenido):
     """Enlaces a los avisos publicados en un canal RSS del SMN."""
-    raiz = ElementTree.fromstring(contenido)
-    canal = _hijos(raiz, "channel")
-    if not canal:
-        raise ErrorSMN("El canal del SMN no tiene el formato esperado")
+    if contenido.lstrip()[:14].lower() == b"<!doctype html":
+        candidatos = _enlaces_de_pagina(contenido)
+    else:
+        canal = _hijos(ElementTree.fromstring(contenido), "channel")
+        if not canal:
+            raise ErrorSMN("El canal del SMN no tiene el formato esperado")
+        candidatos = [_texto(item, "link") for item in _hijos(canal[0], "item")]
     enlaces = []
-    for item in _hijos(canal[0], "item"):
-        enlace = _texto(item, "link")
+    for enlace in candidatos:
         partes = urlparse(enlace)
         if partes.scheme == "https" and partes.hostname == SERVIDOR and enlace not in enlaces:
             enlaces.append(enlace)
