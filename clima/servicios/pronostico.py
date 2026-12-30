@@ -1,4 +1,7 @@
 """Pronóstico de Open-Meteo, traducido a lo que muestra la pantalla."""
+import logging
+import threading
+import time
 from datetime import datetime
 
 import requests
@@ -6,8 +9,11 @@ from django.core.cache import cache
 
 from .presentacion import ICONOS, fondo
 
+log = logging.getLogger(__name__)
+
 URL = "https://api.open-meteo.com/v1/forecast"
 URL_LUGARES = "https://geocoding-api.open-meteo.com/v1/search"
+FRESCO, DESCARTAR = 600, 1800  # Segundos: en el medio se muestra lo guardado mientras se busca lo nuevo.
 ZONA = "America/Argentina/Buenos_Aires"
 RAFAGA_FUERTE = 60  # km/h: desde acá, sin lluvia, se muestra como día ventoso.
 
@@ -83,17 +89,32 @@ def guardado(lat, lon):
     return _clave(lat, lon) in cache
 
 
+def _descargar(lat, lon):
+    datos = _pedir(URL, {
+        "latitude": f"{lat:.2f}", "longitude": f"{lon:.2f}", "timezone": ZONA, "forecast_days": 7,
+        "current": "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m,pressure_msl",
+        "hourly": "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day,wind_speed_10m,wind_gusts_10m,pressure_msl",
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
+    }, "No pudimos obtener el pronóstico")
+    cache.set(_clave(lat, lon), (time.time(), datos), DESCARTAR)
+    return datos
+
+
+def _renovar(lat, lon):
+    try:
+        _descargar(lat, lon)
+    except ErrorPronostico as error:
+        log.warning("Se sigue mostrando el pronóstico guardado: %s", error)
+
+
 def _datos(lat, lon):
-    clave = _clave(lat, lon)
-    datos = cache.get(clave)
-    if datos is None:
-        datos = _pedir(URL, {
-            "latitude": f"{lat:.2f}", "longitude": f"{lon:.2f}", "timezone": ZONA, "forecast_days": 7,
-            "current": "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_gusts_10m,pressure_msl",
-            "hourly": "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day,wind_speed_10m,wind_gusts_10m,pressure_msl",
-            "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
-        }, "No pudimos obtener el pronóstico")
-        cache.set(clave, datos, 600)
+    guardados = cache.get(_clave(lat, lon))
+    if guardados is None:
+        return _descargar(lat, lon)
+    momento, datos = guardados
+    # cache.add deja pasar a uno solo: no se pide dos veces lo mismo.
+    if time.time() - momento > FRESCO and cache.add(_clave(lat, lon) + ":renovando", 1, 60):
+        threading.Thread(target=_renovar, args=(lat, lon), daemon=True).start()
     return datos
 
 

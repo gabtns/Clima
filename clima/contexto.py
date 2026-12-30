@@ -9,7 +9,7 @@ from .servicios import notificaciones, presentacion
 
 
 def _resumen():
-    tarjetas = presentacion.agrupar(Aviso.vigentes())
+    tarjetas = presentacion.vigentes()
     lectura = Estado.leer("lectura_inmediatos")
     return {"cantidad": len(tarjetas), "hay_rojo": any(t["nivel"] == Aviso.ROJO for t in tarjetas),
             "lectura": lectura.actualizado if lectura else None}

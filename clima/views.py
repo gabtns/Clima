@@ -59,8 +59,7 @@ def pronostico(request):
         datos = servicio_pronostico.obtener(lugar["lat"], lugar["lon"])
     except servicio_pronostico.ErrorPronostico as problema:
         error = str(problema)
-    vigentes = list(Aviso.vigentes())
-    locales = presentacion.agrupar(presentacion.avisos_en(lugar["lat"], lugar["lon"], vigentes))
+    locales = presentacion.vigentes_en(lugar["lat"], lugar["lon"])
     x, y = geometria.a_porcentaje(lugar["lat"], lugar["lon"])
     return render(request, "clima/pronostico.html", {
         "seccion": "pronostico", "lugar": lugar, "datos": datos, "error": error, "locales": locales,
@@ -71,7 +70,7 @@ def pronostico(request):
 
 @require_safe
 def alertas(request):
-    tarjetas = presentacion.agrupar(Aviso.vigentes())
+    tarjetas = presentacion.vigentes()
     pedido = request.GET.get("aviso", "")
     elegida = next((t for t in tarjetas if str(t["id"]) == pedido), None)
     if elegida is None and tarjetas:
@@ -100,7 +99,7 @@ def satelite_imagen(request, capa):
     ruta = servicio_satelite.obtener(capa)
     if ruta is None:
         return HttpResponse(status=503)
-    respuesta = HttpResponse(ruta.read_bytes(), content_type="image/jpeg")
+    respuesta = HttpResponse(ruta.read_bytes(), content_type="image/webp")
     respuesta["Cache-Control"] = "public, max-age=300"
     respuesta["X-Tomada"] = datetime.fromtimestamp(ruta.stat().st_mtime, tz.utc).isoformat()
     return respuesta

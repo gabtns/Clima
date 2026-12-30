@@ -49,7 +49,7 @@
     <div class="columna-mapa">
       <div class="satelite satelite-entero" data-satelite>
         <div class="satelite-lienzo">
-          <img data-imagen src="{% url 'satelite_imagen' 'color' %}" alt="Mapa satelital de la Argentina con las zonas en alerta">
+          <img data-imagen loading="lazy" decoding="async" src="{% url 'satelite_imagen' 'color' %}" alt="Mapa satelital de la Argentina con las zonas en alerta">
           <svg class="zonas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {% for a in tarjetas reversed %}<g data-zona="{{ a.id }}" class="{% if a.id == elegida.id %}zona-elegida{% endif %}" style="fill: {{ a.color }}; stroke: {{ a.color }}">{% for p in a.poligonos %}<polygon points="{{ p }}"/>{% endfor %}</g>{% endfor %}
           </svg>

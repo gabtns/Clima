@@ -267,7 +267,7 @@ class Paginas(TestCase):
         with mock.patch.object(pronostico, "_datos", return_value=datos_pronostico(lluvia={16: 18})):
             r = self.client.get("/?ciudad=mendoza")
         self.assertContains(r, "Mendoza")
-        self.assertContains(r, "fondos/lluvia.jpg")
+        self.assertContains(r, "fondos/lluvia.webp")
         for ruta in ("/satelite/", "/alertas/", "/sin-conexion/", "/sw.js", "/manifest.webmanifest"):
             self.assertEqual(self.client.get(ruta).status_code, 200, ruta)
 

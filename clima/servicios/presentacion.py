@@ -1,7 +1,9 @@
 """Convierte avisos y códigos de clima en textos, colores, íconos e imágenes."""
 import re
 from datetime import timedelta
+from functools import lru_cache
 
+from django.core.cache import cache
 from django.templatetags.static import static
 from django.utils import timezone
 
@@ -48,7 +50,7 @@ _TILDES = {"rafagas": "ráfagas", "caida": "caída", "electrica": "eléctrica", 
 
 
 def fondo(clima):
-    return static(f"clima/fondos/{clima}.jpg")
+    return static(f"clima/fondos/{clima}.webp")
 
 
 def tipo_de_clima(aviso):
@@ -84,12 +86,17 @@ def _zona_oficial(zona):
     return "; ".join(partes) or zona.strip()
 
 
+@lru_cache(maxsize=2000)
+def _ciudades_en(poligono):
+    return frozenset(n for n, lat, lon in REFERENCIA if geometria.alcanza(lat, lon, [poligono]))
+
+
 def nombrar_zona(avisos):
     oficiales = [_zona_oficial(a.zona) for a in avisos if a.zona]
     if oficiales:
         return "; ".join(dict.fromkeys(oficiales))
-    poligonos = [p for a in avisos for p in a.poligonos]
-    ciudades = [n for n, lat, lon in REFERENCIA if geometria.alcanza(lat, lon, poligonos)]
+    alcanzadas = set().union(*(_ciudades_en(tuple(map(tuple, p))) for a in avisos for p in a.poligonos))
+    ciudades = [n for n, _, _ in REFERENCIA if n in alcanzadas]
     if not ciudades:
         return "Zona marcada en el mapa"
     if len(ciudades) > 7:
@@ -168,6 +175,18 @@ def agrupar(avisos):
 def avisos_en(lat, lon, avisos=None):
     avisos = Aviso.vigentes() if avisos is None else avisos
     return [a for a in avisos if geometria.alcanza(lat, lon, a.poligonos)]
+
+
+# Las pantallas reutilizan estas cuentas unos segundos; las notificaciones no pasan por acá.
+SEGUNDOS = 20
+
+
+def vigentes():
+    return cache.get_or_set("tarjetas", lambda: agrupar(Aviso.vigentes()), SEGUNDOS)
+
+
+def vigentes_en(lat, lon):
+    return cache.get_or_set(f"tarjetas:{lat:.2f}:{lon:.2f}", lambda: agrupar(avisos_en(lat, lon)), SEGUNDOS)
 
 
 def mensaje(avisos, lugar):

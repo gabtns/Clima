@@ -9,11 +9,11 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll([SIN_CONEXION, CSS])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.registration.navigationPreload && self.registration.navigationPreload.enable()).then(() => self.clients.claim()));
 });
 // Solo se guarda la página "sin conexión": un pronóstico o una alerta vieja confundiría.
 self.addEventListener('fetch', (e) => {
-  if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(() => caches.match(SIN_CONEXION)));
+  if (e.request.mode === 'navigate') e.respondWith(Promise.resolve(e.preloadResponse).then((r) => r || fetch(e.request)).catch(() => caches.match(SIN_CONEXION)));
   else if (e.request.url.endsWith(CSS)) e.respondWith(fetch(e.request).catch(() => caches.match(CSS)));
 });
 

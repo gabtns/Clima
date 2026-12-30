@@ -4,7 +4,7 @@
 {% block contenido %}
 <div class="escena-pagina">
 <div class="escena" aria-hidden="true">
-  <img id="fondo" src="{{ fondo }}" alt="">
+  <img id="fondo" src="{{ fondo }}" alt="" fetchpriority="high">
   <div id="capa" class="capa{% if datos.ahora.clima == 'lluvia' or datos.ahora.clima == 'tormenta' %} capa-lluvia{% elif datos.ahora.clima == 'nieve' %} capa-nieve{% endif %}"></div>
 </div>
 
@@ -88,7 +88,7 @@
         <div class="capas" role="group" aria-label="Capa"><button type="button" data-capa="color" aria-pressed="true">Color real</button><button type="button" data-capa="tormentas" aria-pressed="false">Tormentas</button></div></div>
       <div class="satelite" data-satelite>
         <div class="satelite-lienzo">
-          <img data-imagen src="{% url 'satelite_imagen' 'color' %}" data-color="{% url 'satelite_imagen' 'color' %}" data-tormentas="{% url 'satelite_imagen' 'tormentas' %}" alt="Argentina vista desde el satélite GOES-19">
+          <img data-imagen loading="lazy" decoding="async" src="{% url 'satelite_imagen' 'color' %}" data-color="{% url 'satelite_imagen' 'color' %}" data-tormentas="{% url 'satelite_imagen' 'tormentas' %}" alt="Argentina vista desde el satélite GOES-19">
           <div class="pin" style="left: {{ pin.x|stringformat:'.2f' }}%; top: {{ pin.y|stringformat:'.2f' }}%"><i></i><span>{{ lugar.nombre }}</span></div>
         </div>
         <p class="satelite-error" hidden>La imagen satelital no está disponible en este momento.</p>

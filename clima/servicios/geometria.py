@@ -1,5 +1,6 @@
 """Cuentas geográficas simples: puntos, polígonos y posición sobre la imagen satelital."""
 import math
+from functools import lru_cache
 
 KM_POR_GRADO = 111.2
 
@@ -54,8 +55,19 @@ def a_porcentaje(lat, lon):
     return round((este * _KX + _CX) * 100, 2), round((norte * _KY + _CY) * 100, 2)
 
 
+@lru_cache(maxsize=2000)
+def _svg(poligono):
+    puntos = []
+    for lat, lon in poligono:
+        x, y = a_porcentaje(lat, lon)
+        punto = f"{x:.1f},{y:.1f}"  # Una décima es 1 píxel: más detalle no se ve y pesa el doble.
+        if not puntos or puntos[-1] != punto:
+            puntos.append(punto)
+    return " ".join(puntos)
+
+
 def a_svg(poligono):
-    return " ".join("%s,%s" % a_porcentaje(lat, lon) for lat, lon in poligono)
+    return _svg(tuple(map(tuple, poligono)))
 
 
 def a_coordenadas(x, y):

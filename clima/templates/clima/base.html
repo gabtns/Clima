@@ -11,9 +11,7 @@
 <link rel="manifest" href="{% url 'manifiesto' %}">
 <link rel="icon" type="image/png" href="{% static 'clima/iconos/logo-128.png' %}">
 <link rel="apple-touch-icon" href="{% static 'clima/iconos/icono-180.png' %}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&family=Encode+Sans+Condensed:wght@500;600;700&display=swap">
+<link rel="preload" href="{% static 'clima/fuentes/encode-sans.woff2' %}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{% static 'clima/css/app.css' %}">
 <script defer src="{% static 'clima/js/app.js' %}"></script>
 {% block cabeza %}{% endblock %}

@@ -17,6 +17,15 @@ if ($('hora-actual')) {
   reloj(); setInterval(reloj, 1000);
 }
 
+/* ---------- Señal de carga al cambiar de página ---------- */
+const cargando = (si) => document.documentElement.classList.toggle('cargando', si);
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin) return;
+  cargando(true); setTimeout(cargando, 15000, false);
+});
+addEventListener('pageshow', () => cargando(false));
+
 /* ---------- Aviso de alertas demoradas ---------- */
 const demora = document.querySelector('.demora');
 if (demora) {
@@ -43,7 +52,7 @@ document.querySelectorAll('[data-satelite]').forEach((caja) => {
   const fallo = () => { if (error) { error.hidden = false; img.hidden = true; } if (texto) texto.textContent = 'Fuente: NOAA'; };
   img.addEventListener('load', mostrarHora);
   img.addEventListener('error', fallo);
-  if (img.complete) (img.naturalWidth ? mostrarHora : fallo)();
+  if (img.complete && (img.naturalWidth || img.loading !== 'lazy')) (img.naturalWidth ? mostrarHora : fallo)();
   zona.querySelectorAll('[data-capa]').forEach((b) => b.addEventListener('click', () => {
     zona.querySelectorAll('[data-capa]').forEach((o) => o.setAttribute('aria-pressed', o === b));
     zona.querySelectorAll('[data-solo]').forEach((o) => { o.hidden = o.dataset.solo !== b.dataset.capa; });
