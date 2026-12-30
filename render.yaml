@@ -2,6 +2,7 @@ services:
   - type: web
     name: clima-argentina
     runtime: python
+    region: ohio   # La misma zona que la base de datos (us-east-2).
     plan: free   # Se duerme a los 15 minutos sin visitas: ver el README para mantenerla despierta.
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
     startCommand: bash inicio.sh
