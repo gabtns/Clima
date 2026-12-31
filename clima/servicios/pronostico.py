@@ -144,14 +144,18 @@ def interpretar(datos):
     ahora = datetime.fromisoformat(ahora_dato["time"])
     desde = h["time"].index(ahora.strftime("%Y-%m-%dT%H:00"))
 
-    def valores(origen, i=None):
+    def valores(origen, i=None, mm=0):
         v = (lambda campo: origen[campo]) if i is None else (lambda campo: origen[campo][i])
-        clima = clima_de(v("weather_code"), v("is_day"), v("wind_gusts_10m"))
+        # Igual que la lluvia, el código de cada hora describe la hora anterior: el ícono sale del siguiente.
+        codigo = v("weather_code") if i is None else origen["weather_code"][i + 1]
+        clima = clima_de(codigo, v("is_day"), v("wind_gusts_10m"))
+        if mm and clima not in ("lluvia", "tormenta", "granizo", "nieve"):
+            clima = "lluvia"
         return {
             "temp": round(v("temperature_2m")), "sensacion": round(v("apparent_temperature")),
             "humedad": round(v("relative_humidity_2m")), "viento": round(v("wind_speed_10m")),
             "rafagas": SIN_DATO if v("wind_gusts_10m") is None else round(v("wind_gusts_10m")), "presion": round(v("pressure_msl")),
-            "clima": clima, "condicion": nombre_de(clima, v("weather_code")), "icono": ICONOS[clima], "fondo": fondo(clima),
+            "clima": clima, "condicion": nombre_de(clima, codigo), "icono": ICONOS[clima], "fondo": fondo(clima),
         }
 
     horas = []
@@ -160,7 +164,7 @@ def interpretar(datos):
         # Open-Meteo informa la lluvia caída durante la hora anterior: la de 15 a 16 está en el dato de las 16.
         mm = round(h["precipitation"][i + 1] or 0, 1)
         nivel = intensidad(mm, LIMITES_HORA)
-        hora = valores(ahora_dato if i == desde else h, None if i == desde else i)
+        hora = valores(ahora_dato) if i == desde else valores(h, i, mm)
         hora.update({
             "hora": cuando.hour, "etiqueta": "Ahora" if i == desde else str(cuando.hour), "mm": mm, "mm_texto": coma(mm) if mm else "",
             "nivel": nivel, "intensidad": INTENSIDAD[nivel][0], "color": INTENSIDAD[nivel][1], "nueva_fecha": cuando.hour == 0 and i != desde,

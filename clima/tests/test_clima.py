@@ -268,6 +268,17 @@ class Paginas(TestCase):
         self.assertEqual(d["resumen"]["titulo"], "Lluvia fuerte entre las 15 y las 17 h")
         self.assertEqual((len(d["horas"]), len(d["dias"]), d["ahora"]["clima"]), (24, 7, "lluvia"))
 
+    def test_el_icono_de_cada_hora_coincide_con_su_lluvia(self):
+        crudos = datos_pronostico(lluvia={16: 18, 17: 2, 20: 1})
+        crudos["hourly"]["weather_code"][17], crudos["hourly"]["weather_code"][20] = 95, 3
+        horas = pronostico.interpretar(crudos)["horas"]
+        self.assertEqual([(h["etiqueta"], h["clima"], h["mm"]) for h in horas[1:7]],
+                         [("15", "lluvia", 18), ("16", "tormenta", 2), ("17", "parcial", 0), ("18", "parcial", 0), ("19", "lluvia", 1), ("20", "soleado", 0)])
+        with mock.patch.object(pronostico, "_datos", return_value=crudos):
+            r = self.client.get("/?ciudad=rosario")
+        self.assertContains(r, 'class="icono hora-icono', count=24)
+        self.assertContains(r, "cielo-tormenta", count=1)
+
     def test_codigos_de_clima(self):
         casos = {(0, 1, 0): "soleado", (0, 0, 0): "noche", (2, 1, 0): "parcial", (3, 0, 0): "nublado", (45, 1, 0): "niebla", (63, 1, 90): "lluvia",
                  (75, 1, 0): "nieve", (82, 1, 0): "lluvia", (95, 1, 0): "tormenta", (99, 1, 0): "granizo", (1, 1, 70): "viento"}

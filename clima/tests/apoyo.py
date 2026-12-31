@@ -61,7 +61,7 @@ def pronostico(inicio=datetime(2026, 12, 30), ahora="2026-12-30T14:45", lluvia=N
                     "weather_code": codigo, "wind_speed_10m": 28.2, "wind_gusts_10m": 47.5, "pressure_msl": 1006.1},
         "hourly": {"time": [h.strftime("%Y-%m-%dT%H:%M") for h in horas],
                    "temperature_2m": [20 + (h.hour % 12) / 2 for h in horas], "apparent_temperature": [21.0] * n, "relative_humidity_2m": [70] * n,
-                   "precipitation": [lluvia.get(i, 0) for i in range(n)], "weather_code": [61 if lluvia.get(i + 1) else (0 if h.hour < 6 or h.hour > 20 else 2) for i, h in enumerate(horas)],
+                   "precipitation": [lluvia.get(i, 0) for i in range(n)], "weather_code": [61 if lluvia.get(i) else (0 if h.hour < 6 or h.hour > 20 else 2) for i, h in enumerate(horas)],
                    "is_day": [int(6 <= h.hour <= 20) for h in horas], "wind_speed_10m": [15.0] * n, "wind_gusts_10m": [30.0] * n, "pressure_msl": [1008.0] * n},
         "daily": {"time": [(inicio + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)], "weather_code": [63, 2, 0, 0, 95, 96, 3],
                   "temperature_2m_max": [26, 28, 31, 33, 30, 27, 26], "temperature_2m_min": [19, 17, 18, 20, 21, 19, 18],

@@ -79,9 +79,9 @@ def convertir(datos, lat, lon, ahora):
     return {
         "respaldo": True,
         "current": {"time": horas[0]["cuando"].strftime("%Y-%m-%dT%H:%M"), **{c: horas[0][c] for c in campos}},
-        # Open-Meteo informa en cada hora la lluvia de la hora anterior.
+        # Open-Meteo informa en cada hora la lluvia y el código de la hora anterior.
         "hourly": {"time": [h["cuando"].strftime("%Y-%m-%dT%H:%M") for h in horas], "precipitation": [0] + [h["mm"] for h in horas[:-1]],
-                   **{c: [h[c] for h in horas] for c in campos}},
+                   **{c: [h[c] for h in horas] for c in campos}, "weather_code": [h["weather_code"] for h in horas[:1] + horas[:-1]]},
         "daily": {"time": fechas, "weather_code": [max(dias[f]["codigos"]) for f in fechas], "precipitation_sum": [dias[f]["mm"] for f in fechas],
                   "temperature_2m_max": [max(dias[f]["temps"]) for f in fechas], "temperature_2m_min": [min(dias[f]["temps"]) for f in fechas]},
     }

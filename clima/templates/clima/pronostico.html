@@ -61,13 +61,14 @@
       </section>
 
       <section class="panel">
-        <div class="titular"><h2>Lluvia hora por hora, en milímetros</h2><span>Tocá una hora para ver cómo va a estar</span></div>
+        <div class="titular"><h2>Hora por hora: tiempo y lluvia en milímetros</h2><span>Tocá una hora para ver cómo va a estar</span></div>
         <div class="grafico-marco" tabindex="-1">
           {% if not datos.hay_lluvia and not datos.llueve %}<p class="grafico-vacio">Sin lluvia en las próximas 24 horas</p>{% endif %}
-          <div class="grafico" id="grafico">
+          <div class="grafico{% if not datos.hay_lluvia %} grafico-seco{% endif %}" id="grafico">
             {% for h in datos.horas %}
             <button type="button" class="hora{% if h.nueva_fecha %} hora-nueva{% endif %}" data-i="{{ forloop.counter0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="{{ h.momento }}: {{ h.temp }} grados, {{ h.condicion|lower }}, {% if h.mm %}lluvia {{ h.intensidad|lower }}, {{ h.mm_texto }} milímetros{% elif forloop.first and datos.llueve %}lluvia no prevista por el pronóstico{% else %}sin lluvia{% endif %}">
-              <span class="hora-barra"><span class="mm">{{ h.mm_texto }}</span><span class="barra-lluvia" style="height: calc({{ h.alto }}px * var(--escala-lluvia, 1)); background: {{ h.color }}"></span></span>
+              <span class="hora-barra"><span class="mm">{{ h.mm_texto }}</span><span class="barra-lluvia" style="height: calc({{ h.alto }}px * var(--escala-lluvia, .8)); background: {{ h.color }}"></span></span>
+              <svg class="icono hora-icono cielo-{{ h.clima }}" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ h.icono }}"/></svg>
               <span class="hora-nombre">{{ h.etiqueta }}</span><span class="hora-temp">{{ h.temp }}°</span>
             </button>
             {% endfor %}

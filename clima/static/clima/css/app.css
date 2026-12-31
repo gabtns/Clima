@@ -64,12 +64,14 @@ footer{font-size:14px;color:var(--suave);width:100%}
 .resumen{display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:10px;font-size:15px;font-weight:500}.resumen strong{font-size:18px}
 .grafico-marco{position:relative;overflow-x:auto;margin-top:12px}
 .grafico{display:grid;grid-template-columns:46px repeat(23,minmax(0,1fr));min-width:770px}
-.grafico-vacio{position:absolute;top:70px;left:0;right:0;text-align:center;color:var(--suave);pointer-events:none}
+.grafico-vacio{position:absolute;top:10px;left:0;right:0;text-align:center;color:var(--suave);pointer-events:none}
 .hora{border:0;padding:6px 0 8px;border-radius:8px;background:transparent;color:var(--texto);display:flex;flex-direction:column;align-items:center;font-family:var(--cond);font-size:14px;line-height:1.3;font-weight:600}
 .hora:hover{background:rgba(255,255,255,.08)}.hora[aria-pressed=true]{background:rgba(124,196,240,.24)}
 .hora-nueva{border-left:1px dashed rgba(255,255,255,.4);border-radius:0 8px 8px 0}
-.hora-barra{height:176px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;border-bottom:1px solid rgba(255,255,255,.35)}
-.barra-lluvia{width:68%;border-radius:3px 3px 0 0}.mm{line-height:1}.hora-nombre{margin-top:8px}.hora-temp{color:var(--suave);font-weight:500}
+.hora-barra{height:146px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;border-bottom:1px solid rgba(255,255,255,.35)}
+.grafico-seco .hora-barra{height:40px}
+.hora .hora-icono{width:28px;height:28px;margin-top:8px;color:#C9D6E1}.hora .cielo-soleado,.hora .cielo-parcial{color:#FFD23F}.hora .cielo-lluvia{color:#7CC4F0}.hora .cielo-tormenta,.hora .cielo-granizo{color:#FFB05C}.hora .cielo-nieve{color:#FFF}.hora .cielo-noche{color:#D5D0F5}
+.barra-lluvia{width:68%;border-radius:3px 3px 0 0}.mm{line-height:1}.hora-nombre{margin-top:4px}.hora-temp{color:var(--suave);font-weight:500}
 .referencias{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;padding-top:12px;border-top:1px solid var(--linea);font-size:14px;color:#E3EBF2}.referencias span{display:flex;align-items:center;gap:8px}.referencias i{width:16px;height:16px;border-radius:3px}
 
 .panel-satelite{flex:1 1 420px;min-width:0;padding:0;overflow:hidden;display:flex;flex-direction:column}
@@ -139,7 +141,7 @@ footer{font-size:14px;color:var(--suave);width:100%}
 
 /* Notebooks y ventanas chicas: todo más compacto para que entre en la pantalla. */
 @media (min-width:761px) and (max-width:1500px),(min-width:761px) and (max-height:820px){
-  body{font-size:14px;--escala-lluvia:.6}
+  body{font-size:14px;--escala-lluvia:.43}
   h1{font-size:25px}h2{font-size:16px}
   .ancho{padding-inline:24px}.contenido{padding-block:12px 20px;gap:14px}
   .icono{width:24px;height:24px}.icono-grande{width:38px;height:38px}
@@ -155,8 +157,8 @@ footer{font-size:14px;color:var(--suave);width:100%}
   .temperatura{gap:16px;margin-top:2px}.grados{font-size:84px}.condicion{font-size:18px}
   .medidas{gap:3px 18px;padding:10px 16px;font-size:13.5px}
   .resumen{gap:12px;padding:9px 16px;font-size:13.5px}.resumen strong{font-size:15.5px}
-  .grafico-marco{margin-top:4px}.grafico{min-width:560px;grid-template-columns:40px repeat(23,minmax(0,1fr))}.grafico-vacio{top:40px}
-  .hora{font-size:12.5px;padding:4px 0 5px}.hora-barra{height:108px}.hora-nombre{margin-top:4px}
+  .grafico-marco{margin-top:4px}.grafico{min-width:560px;grid-template-columns:40px repeat(23,minmax(0,1fr))}.grafico-vacio{top:4px}
+  .hora{font-size:12.5px;padding:4px 0 5px}.hora-barra{height:82px}.grafico-seco .hora-barra{height:28px}.hora .hora-icono{width:22px;height:22px;margin-top:4px}.hora-nombre{margin-top:2px}
   .referencias{gap:4px 18px;margin-top:8px;padding-top:8px;font-size:12.5px}.referencias i{width:13px;height:13px}
   .panel-satelite{flex-basis:310px;padding:0}.panel-satelite .titular{padding:6px 8px 6px 14px;gap:0 6px}.panel-satelite h2{font-size:15px}.capas{gap:2px}.capas button{padding:0 7px;font-size:13px}.panel-satelite .satelite{aspect-ratio:1/1.12}.panel-satelite .satelite-lienzo{left:-4%}.pie-satelite{padding:4px 14px 6px;font-size:12.5px}
   .pin span{font-size:12.5px;line-height:18px;padding:2px 7px;top:-11px}.pin i{left:-7px;top:-7px;width:14px;height:14px}
